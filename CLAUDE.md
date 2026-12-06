@@ -16,7 +16,8 @@ An iPhone app: a shared family Christmas tree where each family has an ornament 
 - Songs built (`Music/`, `Views/Ornament/SongPill.swift`, `SongPickerSheet.swift`): song in the ornament header with speaker button, song picker (search, previews, Christmas favorites), full songs for Apple Music subscribers and 30-second previews otherwise, Settings → Play songs. "Play Through the Years" slideshow on the star (`YearsSlideshow.swift`). Full-song playback still needs a test on a real iPhone with Apple Music.
 - Ornament management built (`Views/Tree/OrnamentsSettingsView.swift`, `OrnamentEditorSheet.swift`): Settings → Ornaments, drag to reorder, tap to rename / recolor / delete (asks first; people on it become "just looking")
 - App icon done: the lit tree with ornaments (1 / 3 / 4 rows). Source drawing `design/AppIcon.svg`; `design/flatten-icon.swift` has the steps to remake the PNG.
-- Next: test on real phones (two-phone sharing, Apple Music), then App Store prep
+- iPad and iPhone Duo support done: universal app (iPad every orientation and resizable windows, iPhone portrait). Gallery and cover picker add columns on wide screens (`PhotoGrid`); top bars keep clear of iPad window buttons (`clearOfWindowControls`, `readWindowControlsWidth` in `Views/Theme.swift`) and the Duo's side status bar. Simulators: iPad Pro 13-inch, iPhone Duo.
+- Next: test on real phones (two-phone sharing, Apple Music), then App Store prep (needs 13-inch iPad screenshots too)
 
 ## Building
 - Xcode 27 is at `/Applications/Xcode.app`. If `xcode-select -p` still shows CommandLineTools, prefix commands with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.

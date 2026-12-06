@@ -27,7 +27,7 @@ A family shares one Christmas tree. Each family member has their own ornament fu
 - **Silent switch:** songs play even when the silent switch is on, like the Music app (mute button still works)
 - **Photos:** all the old family Christmas photos are already digital ✔
 - **Ornament colors:** each family picks their ornament's color (red, gold, silver, green, blue, purple)
-- **iPhone only** for version 1 (still runs on iPad, phone-sized)
+- **iPhone and iPad** for version 1 (decided Dec 6): iPad in every orientation and resizable windows, iPhone stays portrait. The foldable iPhone Duo works folded and unfolded. App Store needs 13-inch iPad screenshots too
 - **Look:** mockup approved (tree, inside an ornament, customize screen)
 - **Year sorting:** galleries sort themselves by Christmas year from each photo's date
 - **Customization:** owner picks tree name, lights (warm/multicolor), style (classic/snow-dusted), snow on/off. Families pick ornament color, name tag, cover photo, song and message.
@@ -195,7 +195,7 @@ _Updated Dec 6: release on the App Store in about a week. No TestFlight step for
 | **Mon Dec 7 – Tue Dec 8** | Mac setup, Xcode project, the tree screen, ornaments, adding photos/videos, the photo viewer |
 | **Wed Dec 9 – Fri Dec 11** | iCloud sync and invites (the hardest part, tested on two phones with two Apple accounts) |
 | **Sat Dec 12 – Sun Dec 13** | Star, songs, app icon, polish |
-| **Mon Dec 14** | App Store prep: screenshots, description, privacy policy, App Privacy answers, **publish the iCloud database setup to production** → **submit for review** |
+| **Mon Dec 14** | App Store prep: screenshots (iPhone and 13-inch iPad), description, privacy policy, App Privacy answers, **publish the iCloud database setup to production** → **submit for review** |
 | **Tue Dec 15 – Thu Dec 17** | Apple review (usually 1–2 days). If rejected, fix and resubmit right away. |
 | **Thu Dec 17 – Wed Dec 23** | Siblings download it and fill their ornaments; you fill the star |
 | **Thu Dec 24** | Spare day |

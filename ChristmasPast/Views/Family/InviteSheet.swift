@@ -15,7 +15,7 @@ struct InviteSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 0) {
-                    Text("Send this link to your family. They open it on their iPhone, tap their ornament, and they\u{2019}re in.")
+                    Text("Send this link to your family. They open it on their iPhone or iPad, tap their ornament, and they\u{2019}re in.")
                         .font(.system(size: 15))
                         .foregroundStyle(Theme.muted)
                         .multilineTextAlignment(.center)
@@ -56,7 +56,7 @@ struct InviteSheet: View {
 
                     VStack(alignment: .leading, spacing: 10) {
                         InviteNote(systemImage: "key", text: "The link works like a key to the tree. Only send it to family.")
-                        InviteNote(systemImage: "iphone", text: "They\u{2019}ll need an iPhone signed into iCloud. No accounts or passwords.")
+                        InviteNote(systemImage: "iphone", text: "They\u{2019}ll need an iPhone or iPad signed into iCloud. No accounts or passwords.")
                         InviteNote(systemImage: "person.2", text: "One link for everyone. Husbands and wives each open it on their own phone.")
                     }
                     .padding(.top, 26)

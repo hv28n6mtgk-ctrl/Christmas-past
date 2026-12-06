@@ -39,6 +39,7 @@ struct MembersView: View {
                             .background(Theme.placeholder, in: Circle())
                     }
                     .accessibilityLabel("Back")
+                    .clearOfWindowControls()
                     Spacer()
                 }
                 .overlay {

@@ -90,6 +90,7 @@ struct TreeScreen: View {
             .opacity(reveal.tagsShown ? 1 : 0)
             .disabled(!reveal.tagsShown)
         }
+        .clearOfWindowControls(resize: true)
         .padding(.horizontal, 20)
         .padding(.top, 8)
     }

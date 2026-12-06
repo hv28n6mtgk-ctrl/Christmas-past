@@ -22,6 +22,7 @@ struct OrnamentScreen: View {
     @State private var confirmingDelete = false
     @State private var pickingSong = false
     @State private var playingYears = false
+    @State private var windowControlsWidth: CGFloat = 0
 
     private let persistence = PersistenceController.shared
 
@@ -78,6 +79,7 @@ struct OrnamentScreen: View {
                     canEdit: canEdit,
                     hasMedia: !media.isEmpty,
                     bottomPadding: hasMessage || canEdit ? 48 : 28,
+                    windowControlsWidth: windowControlsWidth,
                     onBack: { dismiss() },
                     onCustomize: { customizing = true },
                     onPickSong: { pickingSong = true },
@@ -111,6 +113,7 @@ struct OrnamentScreen: View {
             .padding(.bottom, 120)
         }
         .scrollIndicators(.hidden)
+        .readWindowControlsWidth(into: $windowControlsWidth)
         .background(Theme.page.ignoresSafeArea())
         .overlay(alignment: .top) {
             // Keeps the status bar on the header color while the page scrolls under it.

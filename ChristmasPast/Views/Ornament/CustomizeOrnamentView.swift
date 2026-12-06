@@ -59,6 +59,7 @@ struct CustomizeOrnamentView: View {
                         .background(.white.opacity(0.1), in: Circle())
                 }
                 .accessibilityLabel("Back")
+                .clearOfWindowControls()
                 Spacer()
             }
             .overlay {
@@ -194,7 +195,7 @@ struct CoverPickerSheet: View {
     @Binding var coverID: UUID?
     @Environment(\.dismiss) private var dismiss
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 3)
+    @State private var gridWidth: CGFloat = 0
 
     var body: some View {
         NavigationStack {
@@ -221,7 +222,7 @@ struct CoverPickerSheet: View {
                         .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.cardBorder))
                     }
 
-                    LazyVGrid(columns: columns, spacing: 4) {
+                    LazyVGrid(columns: PhotoGrid.columns(forWidth: gridWidth), spacing: PhotoGrid.spacing) {
                         ForEach(media, id: \.objectID) { item in
                             MediaTile(item: item, isSelecting: false, isSelected: false)
                                 .overlay {
@@ -244,6 +245,7 @@ struct CoverPickerSheet: View {
                                 }
                         }
                     }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { gridWidth = $0 }
                 }
                 .padding(16)
             }

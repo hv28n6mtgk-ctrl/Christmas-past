@@ -96,3 +96,27 @@ struct MediaTests {
         #expect(GallerySection(year: 2026, items: []).title == "Christmas 2026")
     }
 }
+
+struct PhotoGridTests {
+    /// Widths of the gallery (screen width less its 16-point margins).
+    @Test func iPhonesShowThreeAcross() {
+        #expect(PhotoGrid.columnCount(forWidth: 0) == 3)    // before it's measured
+        #expect(PhotoGrid.columnCount(forWidth: 343) == 3)  // iPhone SE
+        #expect(PhotoGrid.columnCount(forWidth: 370) == 3)  // iPhone 17
+        #expect(PhotoGrid.columnCount(forWidth: 408) == 3)  // Pro Max
+    }
+
+    @Test func widerScreensAddColumns() {
+        #expect(PhotoGrid.columnCount(forWidth: 848) == 4)   // unfolded iPhone Duo
+        #expect(PhotoGrid.columnCount(forWidth: 1000) == 5)  // 13-inch iPad, portrait
+        #expect(PhotoGrid.columnCount(forWidth: 1344) == 7)  // 13-inch iPad, landscape
+    }
+
+    @Test(arguments: Array(stride(from: CGFloat(300), through: 2000, by: 50)))
+    func photosNeverGetHuge(width: CGFloat) {
+        let count = CGFloat(PhotoGrid.columnCount(forWidth: width))
+        let tile = (width - PhotoGrid.spacing * (count - 1)) / count
+        #expect(tile <= 2 * PhotoGrid.idealTile)
+        #expect(count == 3 || tile >= PhotoGrid.idealTile)
+    }
+}

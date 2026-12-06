@@ -106,6 +106,7 @@ struct MediaViewer: View {
     private var topBar: some View {
         HStack(spacing: 12) {
             ViewerButton(systemImage: "xmark", label: "Close") { dismiss() }
+                .clearOfWindowControls()
             Spacer()
             if let current {
                 VStack(spacing: 2) {
@@ -326,6 +327,10 @@ private struct VideoPage: View {
         }
         .padding(.top, insets.top + 60)
         .padding(.bottom, insets.bottom + 84)
+        // The page fills the screen edge to edge, so keep clear of a status bar down the side too
+        // (the unfolded iPhone Duo). The insets come from the viewer, which updates them as it resizes.
+        .padding(.leading, insets.leading)
+        .padding(.trailing, insets.trailing)
         .background(Color.black)
         .task(id: item.objectID) {
             guard let url = await MediaFiles.videoURL(for: item.objectID) else {

@@ -77,7 +77,7 @@ struct TreeSettingsView: View {
                 } header: {
                     Text("Music")
                 } footer: {
-                    Text("Each ornament\u{2019}s song plays when you open it. You can also tap the speaker on any ornament. Just for this iPhone.")
+                    Text("Each ornament\u{2019}s song plays when you open it. You can also tap the speaker on any ornament. Just for this \(UIDevice.current.model).")
                 }
 
                 Section {
@@ -141,7 +141,7 @@ struct TreeSettingsView: View {
             ) {
                 Button("Leave Tree", role: .destructive) { remove(deleting: false) }
             } message: {
-                Text("It will be removed from your iPhone. The photos stay on the tree for everyone else, and you can rejoin with the invite link.")
+                Text("It will be removed from this \(UIDevice.current.model). The photos stay on the tree for everyone else, and you can rejoin with the invite link.")
             }
             .confirmationDialog(
                 "Delete \(tree.name ?? "the tree")?",

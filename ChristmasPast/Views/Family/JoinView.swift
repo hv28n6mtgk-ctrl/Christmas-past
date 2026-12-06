@@ -76,6 +76,7 @@ struct JoinView: View {
                 .disabled(choice == nil || isJoining)
                 .padding(.top, 14)
             }
+            .frame(maxWidth: 600)  // on an iPad, a comfortable list in the middle of the panel
             .foregroundStyle(Theme.ink)
             .padding(.horizontal, 20)
             .padding(.top, 22)

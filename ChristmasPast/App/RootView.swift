@@ -155,6 +155,7 @@ private struct WaitingView: View {
                     .multilineTextAlignment(.center)
             }
         }
+        .frame(maxWidth: 440)
         .padding(32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -186,6 +187,7 @@ private struct WelcomeView: View {
                 .foregroundStyle(Theme.mist)
                 .multilineTextAlignment(.center)
         }
+        .frame(maxWidth: 440)  // on an iPad, not stretched across the screen
         .foregroundStyle(Theme.cream)
         .padding(24)
         .sheet(isPresented: $creating) {
@@ -289,6 +291,7 @@ private struct ICloudNeededView: View {
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Theme.mist)
         }
+        .frame(maxWidth: 440)
         .foregroundStyle(Theme.cream)
         .padding(24)
     }

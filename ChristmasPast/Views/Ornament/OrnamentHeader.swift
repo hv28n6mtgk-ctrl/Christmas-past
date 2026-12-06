@@ -9,6 +9,8 @@ struct OrnamentHeader: View {
     let canEdit: Bool
     let hasMedia: Bool
     let bottomPadding: CGFloat
+    /// How far the window's close and resize buttons reach in (a resized iPad window), so Back sits past them.
+    var windowControlsWidth: CGFloat = 0
     let onBack: () -> Void
     let onCustomize: () -> Void
     let onPickSong: () -> Void
@@ -20,6 +22,7 @@ struct OrnamentHeader: View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 HeaderButton(systemImage: "chevron.left", label: "Back to the tree", action: onBack)
+                    .padding(.leading, max(0, windowControlsWidth - 16))  // the header is already 16 in
                 Spacer()
                 if ornament.song != nil {
                     HeaderButton(
@@ -73,8 +76,9 @@ struct OrnamentHeader: View {
         .padding(.top, 8)
         .padding(.bottom, bottomPadding)
         .frame(maxWidth: .infinity)
-        // Reaches up past the top so pulling the page down shows more header, not a gap.
-        .background(color.padding(.top, -600))
+        // Reaches up past the top so pulling the page down shows more header, not a gap, and out to
+        // the sides past any side bar (the unfolded iPhone Duo has its status bar down one side).
+        .background(color.padding(.top, -600).ignoresSafeArea(edges: .horizontal))
     }
 }
 

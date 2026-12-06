@@ -1,16 +1,32 @@
 import CoreData
 import SwiftUI
 
-/// The gallery: one section per Christmas, newest first, in a 3-column grid.
+/// How many photos fit across a grid: 3 on an iPhone, more as the screen gets wider
+/// (an unfolded iPhone Duo, an iPad), so a photo never grows past about 180 points.
+enum PhotoGrid {
+    static let spacing: CGFloat = 4
+    static let idealTile: CGFloat = 180
+
+    static func columnCount(forWidth width: CGFloat) -> Int {
+        max(3, Int((width + spacing) / (idealTile + spacing)))
+    }
+
+    static func columns(forWidth width: CGFloat) -> [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: spacing), count: columnCount(forWidth: width))
+    }
+}
+
+/// The gallery: one section per Christmas, newest first, in a grid (3 across on an iPhone).
 struct GalleryView: View {
     let sections: [GallerySection]
     let isSelecting: Bool
     @Binding var selection: Set<NSManagedObjectID>
     let onOpen: (MediaItem) -> Void
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 3)
+    @State private var width: CGFloat = 0
 
     var body: some View {
+        let columns = PhotoGrid.columns(forWidth: width)
         LazyVStack(alignment: .leading, spacing: 0) {
             ForEach(sections, id: \.year) { section in
                 HStack(alignment: .firstTextBaseline) {
@@ -25,7 +41,7 @@ struct GalleryView: View {
                 }
                 .padding(.top, 24)
 
-                LazyVGrid(columns: columns, spacing: 4) {
+                LazyVGrid(columns: columns, spacing: PhotoGrid.spacing) {
                     ForEach(section.items, id: \.objectID) { item in
                         MediaTile(item: item, isSelecting: isSelecting, isSelected: selection.contains(item.objectID))
                             .onTapGesture { tap(item) }
@@ -34,6 +50,7 @@ struct GalleryView: View {
                 .padding(.top, 12)
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
 
     private func tap(_ item: MediaItem) {

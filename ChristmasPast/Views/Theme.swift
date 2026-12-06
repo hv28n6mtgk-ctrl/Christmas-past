@@ -95,3 +95,31 @@ extension Color {
         )
     }
 }
+
+extension View {
+    /// Keeps a button or title in a screen's top-leading corner clear of the window's close and
+    /// resize buttons (an iPad app in a resized window). `resize` narrows the view instead of
+    /// sliding it over. Anywhere without those buttons, nothing moves.
+    @ViewBuilder func clearOfWindowControls(resize: Bool = false) -> some View {
+        if #available(iOS 26, *) {
+            containerCornerOffset(.leading, sizeToFit: resize)
+        } else {
+            self
+        }
+    }
+}
+
+extension View {
+    /// How far the window's close and resize buttons reach in from the leading edge (0 when there
+    /// are none). For a top bar that scrolls with the page, where `clearOfWindowControls` can't
+    /// reach: read it outside the scroll view and pass it in.
+    func readWindowControlsWidth(into width: Binding<CGFloat>) -> some View {
+        onGeometryChange(for: CGFloat.self) { proxy in
+            if #available(iOS 26, *) {
+                proxy.containerCornerInsets.topLeading.width
+            } else {
+                0
+            }
+        } action: { width.wrappedValue = $0 }
+    }
+}

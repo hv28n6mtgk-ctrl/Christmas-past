@@ -192,6 +192,7 @@ struct YearsSlideshow: View {
 
             HStack {
                 RoundButton(systemImage: "xmark", label: "Close") { dismiss() }
+                    .clearOfWindowControls()
                 Spacer()
                 if player.song != nil {
                     RoundButton(
