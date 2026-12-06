@@ -53,8 +53,7 @@ A family shares one Christmas tree. Each family member has their own ornament fu
 ## ❓ Still to check
 
 1. **Name check:** search "Christmas Past" in the App Store app
-2. **Dad's phone:** see below
-   needs iOS 17+, signed into iCloud. 10 minutes with his phone to create the tree and make you co-owner.
+2. **Dad's phone:** needs iOS 17+, signed into iCloud. 10 minutes with his phone to create the tree and make you co-owner.
 
 ---
 
