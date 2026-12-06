@@ -28,7 +28,6 @@ A family shares one Christmas tree. Each family member has their own ornament fu
 - **Photos:** all the old family Christmas photos are already digital ✔
 - **Ornament colors:** each family picks their ornament's color (red, gold, silver, green, blue, purple)
 - **iPhone only** for version 1 (still runs on iPad, phone-sized)
-- **Support email:** you'll create one (needed for the App Store and the "Report a problem" button)
 - **Look:** mockup approved (tree, inside an ornament, customize screen)
 - **Year sorting:** galleries sort themselves by Christmas year from each photo's date
 - **Customization:** owner picks tree name, lights (warm/multicolor), style (classic/snow-dusted), snow on/off. Families pick ornament color, name tag, cover photo, song and message.
@@ -50,8 +49,8 @@ A family shares one Christmas tree. Each family member has their own ornament fu
 ## ❓ Still to check
 
 1. **Name check:** search "Christmas Past" in the App Store app
-3. **Website:** privacy policy and support pages are written (in `docs/`). Turn on GitHub Pages; the repo has to be public on a free GitHub plan.
-4. **Dad's phone:** needs iOS 17+, signed into iCloud. 10 minutes with his phone to create the tree and make you co-owner.
+2. **Website:** privacy policy and support pages are written (in `docs/`). Turn on GitHub Pages; the repo has to be public on a free GitHub plan.
+3. **Dad's phone:** needs iOS 17+, signed into iCloud. 10 minutes with his phone to create the tree and make you co-owner.
 
 ---
 
