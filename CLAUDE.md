@@ -22,7 +22,7 @@ An iPhone app: a shared family Christmas tree where each family has an ornament 
 - Test: `xcodebuild -project ChristmasPast.xcodeproj -scheme ChristmasPast -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO test`
 - Unsigned builds have no iCloud permission, and CloudKit stops the app if touched without it. Tests skip iCloud (`PersistenceController.isRunningTests`).
 - Simulator without iCloud: build with `CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=` (keeps the entitlements), and turn on the in-memory demo tree with `xcrun simctl spawn <udid> defaults write com.ChristmasPast.app DemoTree -int 8` (1–20; `defaults delete` to turn off). In Xcode: the `-DemoTree 8` scheme argument. To see the demo as an invited family member (join screen first), also set `DemoGuest -bool YES` (scheme: `-DemoGuest 1`).
-- Terminal git can't push (no GitHub login in the shell). Commit here, and the user pushes from GitHub Desktop.
+- Terminal git can push: `gh` is logged in and set up as git's credential helper (Dec 6). If `gh` isn't found, add `/opt/homebrew/bin` to PATH.
 - Target: submit to the App Store **Mon Dec 14**; Mom opens it Dec 25
 
 ## Working with the user
