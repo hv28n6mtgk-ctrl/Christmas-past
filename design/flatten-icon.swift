@@ -1,6 +1,8 @@
 // Makes the App Store icon from design/AppIcon.svg (run from the repo root):
-//   qlmanage -t -s 1024 -o /tmp design/AppIcon.svg
-//   swift design/flatten-icon.swift /tmp/AppIcon.svg.png ChristmasPast/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+//   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+//     --window-size=1024,1024 --screenshot=/tmp/AppIcon.png "file://$PWD/design/AppIcon.svg"
+//   swift design/flatten-icon.swift /tmp/AppIcon.png ChristmasPast/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+// (Chrome draws the gradients smoothly; QuickLook's qlmanage leaves visible bands.)
 // It redraws the PNG with no alpha channel, since App Store icons cannot have transparency.
 
 import CoreGraphics
