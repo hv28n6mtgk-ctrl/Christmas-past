@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inside an ornament</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFF8EC}a:hover{color:#FFFFFF}
+@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.eq{display:block;width:3px;height:14px;background:#FFF8EC;border-radius:2px;transform-origin:bottom;animation:eq .9s ease-in-out infinite}
+.ib{width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;text-decoration:none}
+@media (prefers-reduced-motion:reduce){.eq{animation:none}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#F7F1E6;font-family:Inter,sans-serif">
+<div style="position:absolute;inset:0;overflow-y:auto">
+
+<section style="background:#A8323A;padding:16px 16px 48px;text-align:center">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<a href="Main.dc.html" class="ib" aria-label="Back to the tree"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF8EC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<button class="ib" aria-label="{{muteLabel}}" onClick="{{toggleMute}}">
+<sc-if value="{{muted}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF8EC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M17 9l5 6M22 9l-5 6"></path></svg></sc-if>
+<sc-if value="{{playing}}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF8EC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"></path><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"></path></svg></sc-if>
+</button>
+</div>
+
+<div style="display:flex;flex-direction:column;align-items:center;margin-top:-6px">
+<span style="width:16px;height:9px;background:#C9A24A;border-radius:3px 3px 0 0"></span>
+<span style="width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#E56B6B,#C33B3B 55%,#8C2229);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px rgba(255,248,236,.35),0 8px 18px rgba(0,0,0,.3)">
+<span style="width:58px;height:58px;border-radius:50%;background:#EADFCB;border:2px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A7A66" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M15.5 14.2c3 .1 5.5 1.9 5.5 4.8"></path></svg></span>
+</span>
+</div>
+
+<h1 style="margin:10px 0 0;font-family:Fraunces,serif;font-weight:600;font-size:28px;line-height:1.2;color:#FFF8EC">Sarah &amp; Mike</h1>
+
+<div style="display:inline-flex;align-items:center;gap:10px;margin-top:12px;padding:6px 16px 6px 6px;background:rgba(0,0,0,.22);border-radius:999px;text-align:left">
+<span style="width:34px;height:34px;border-radius:8px;background:#F3D27A;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B4A12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg></span>
+<span style="display:flex;flex-direction:column">
+<span style="font-size:11px;color:#F7DCDC">{{status}}</span>
+<span style="font-size:13px;font-weight:600;color:#FFF8EC">Song title · Artist</span>
+</span>
+<sc-if value="{{playing}}" hint-placeholder-val="{{ true }}">
+<span aria-hidden="true" style="display:flex;align-items:flex-end;gap:2px;height:14px;margin-left:4px"><span class="eq"></span><span class="eq" style="animation-delay:.2s"></span><span class="eq" style="animation-delay:.4s"></span></span>
+</sc-if>
+</div>
+</section>
+
+<article style="position:relative;margin:-28px 16px 0;padding:18px 18px 16px;background:#FFFDF8;border:1px solid #E8DCC8;border-radius:18px;box-shadow:0 8px 20px rgba(60,40,20,.08)">
+<h2 style="margin:0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#8A5A3C">Our message</h2>
+<button aria-label="Edit message" style="position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A5A3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg></button>
+<p style="margin:10px 0 10px;font-family:Fraunces,serif;font-style:italic;font-size:19px;line-height:1.4;color:#2A211A">Merry Christmas, Mom! Thank you for making every Christmas feel like home. We love you.</p>
+<p style="margin:0;font-size:14px;color:#6B5A4A">Sarah, Mike &amp; the kids</p>
+</article>
+
+<div style="padding:8px 16px 120px">
+<sc-for list="{{sections}}" as="sec" hint-placeholder-count="3">
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:24px">
+<h2 style="margin:0;font-family:Fraunces,serif;font-weight:600;font-size:21px;color:#2A211A">{{sec.year}}</h2>
+<span style="font-size:13px;color:#6F5F50">{{sec.count}}</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:12px">
+<sc-for list="{{sec.tiles}}" as="t" hint-placeholder-count="3">
+<button aria-label="{{t.label}}" style="position:relative;aspect-ratio:1;border:0;border-radius:6px;background:{{t.bg}};display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8A7A66" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="M21 16l-5-5-8 8"></path></svg>
+<sc-if value="{{t.video}}" hint-placeholder-val="{{ false }}">
+<span style="position:absolute;left:6px;bottom:6px;display:flex;align-items:center;gap:4px;padding:2px 6px;background:rgba(0,0,0,.55);border-radius:6px;font-size:11px;font-weight:600;color:#FFFFFF"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z" fill="#FFFFFF"></path></svg>{{t.dur}}</span>
+</sc-if>
+</button>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="position:absolute;left:0;right:0;bottom:28px;display:flex;justify-content:center;pointer-events:none">
+<button style="pointer-events:auto;display:flex;align-items:center;gap:8px;height:52px;padding:0 26px;border:0;border-radius:26px;background:#A8323A;color:#FFF8EC;font:600 16px Inter,sans-serif;cursor:pointer;box-shadow:0 8px 20px rgba(120,30,30,.35)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFF8EC" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add photos or videos</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { muted: false };
+  }
+  renderVals() {
+    var self = this;
+    var muted = this.state.muted;
+    var tones = ['#E3D5BF', '#D6C4A8', '#CBD6CF', '#E4CFC5', '#D9DCE6', '#E8DDC4'];
+    function tiles(n, videoAt, dur, offset) {
+      var out = [];
+      for (var i = 0; i < n; i++) {
+        var isVideo = i === videoAt;
+        out.push({ bg: tones[(i + offset) % tones.length], video: isVideo, dur: dur, label: isVideo ? 'Open video' : 'Open photo' });
+      }
+      return out;
+    }
+    return {
+      muted: muted,
+      playing: !muted,
+      status: muted ? 'Muted' : 'Now playing',
+      muteLabel: muted ? 'Unmute music' : 'Mute music',
+      toggleMute: function () { self.setState({ muted: !self.state.muted }); },
+      sections: [
+        { year: 'Christmas 2026', count: '6 photos & videos', tiles: tiles(6, 2, '0:42', 0) },
+        { year: 'Christmas 2025', count: '3 photos', tiles: tiles(3, -1, '', 2) },
+        { year: 'Christmas 2024', count: '3 photos & videos', tiles: tiles(3, 1, '1:15', 4) }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accepting an invite</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#8A5A3C}a:hover{color:#5E3B24}
+.pick{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 14px;box-sizing:border-box;background:#FFFDF8;border-radius:14px;cursor:pointer;text-align:left;font-family:Inter,sans-serif}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#0F1B2D;font-family:Inter,sans-serif">
+<div style="padding:28px 24px 0;display:flex;flex-direction:column;align-items:center;text-align:center">
+<div style="width:52px;height:52px;border-radius:12px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.4)"><svg width="52" height="52" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#14243A"></rect><circle cx="50" cy="19" r="10" fill="#F2C14E" fill-opacity=".22"></circle><rect x="46" y="83" width="8" height="9" rx="1" fill="#5B3B24"></rect><polygon points="50,52 20,84 80,84" fill="#1B5538" stroke="#1B5538" stroke-width="4" stroke-linejoin="round"></polygon><polygon points="50,36 28,64 72,64" fill="#226549" stroke="#226549" stroke-width="4" stroke-linejoin="round"></polygon><polygon points="50,24 36,46 64,46" fill="#2A7553" stroke="#2A7553" stroke-width="4" stroke-linejoin="round"></polygon><g fill="#FFD98A"><circle cx="44" cy="40" r="1.7"></circle><circle cx="56" cy="42" r="1.7"></circle><circle cx="38" cy="58" r="1.7"></circle><circle cx="62" cy="57" r="1.7"></circle><circle cx="31" cy="78" r="1.7"></circle><circle cx="57" cy="80" r="1.7"></circle><circle cx="69" cy="77" r="1.7"></circle></g><polygon points="50,11 51.96,16.3 57.61,16.53 53.17,20.03 54.7,25.47 50,22.33 45.3,25.47 46.83,20.03 42.39,16.53 48.04,16.3" fill="#F2C14E"></polygon></svg></div>
+<p style="margin:14px 0 0;font-size:14px;color:#AEBBCC">You've been invited to</p>
+<h1 style="margin:4px 0 0;font-family:Fraunces,serif;font-weight:600;font-size:27px;color:#F6EFE2">Our Christmas Tree</h1>
+</div>
+
+<div style="position:absolute;left:0;right:0;top:184px;bottom:0;background:#F7F1E6;border-radius:24px 24px 0 0;padding:22px 20px 24px;box-sizing:border-box;display:flex;flex-direction:column">
+<h2 style="margin:0;font-family:Fraunces,serif;font-weight:600;font-size:22px;color:#2A211A">Which one is you?</h2>
+<p style="margin:4px 0 0;font-size:14px;color:#6F5F50">Tap your family's ornament. Husbands and wives pick the same one.</p>
+
+<div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-top:14px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<button class="pick" onClick="{{r.pick}}" aria-pressed="{{r.pressed}}" style="border:{{r.border}}">
+<sc-if value="{{r.isStar}}" hint-placeholder-val="{{ false }}"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#F2C14E" stroke="#C9952A" stroke-width=".8" stroke-linejoin="round"></path></svg></sc-if>
+<sc-if value="{{r.isOrn}}" hint-placeholder-val="{{ true }}"><span style="width:40px;height:40px;border-radius:50%;flex-shrink:0;background:{{r.bg}};box-shadow:0 2px 6px rgba(0,0,0,.2)"></span></sc-if>
+<span style="flex:1;display:flex;flex-direction:column;gap:2px">
+<span style="font-size:15px;font-weight:600;color:#2A211A">{{r.name}}</span>
+<span style="font-size:13px;color:#6F5F50">{{r.sub}}</span>
+</span>
+<sc-if value="{{r.selected}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><circle cx="12" cy="12" r="11" fill="#1E2B40"></circle><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+</button>
+</sc-for>
+</div>
+
+<div style="display:flex;align-items:center;gap:10px;margin:12px 0 10px"><span style="flex:1;height:1px;background:#DCCFBB"></span><span style="font-size:13px;color:#6F5F50">or</span><span style="flex:1;height:1px;background:#DCCFBB"></span></div>
+
+<button class="pick" onClick="{{pickLook}}" aria-pressed="{{lookPressed}}" style="border:{{lookBorder}}">
+<span style="width:40px;height:40px;border-radius:50%;flex-shrink:0;background:#E8DECD;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6F5F50" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></span>
+<span style="flex:1;display:flex;flex-direction:column;gap:2px">
+<span style="font-size:15px;font-weight:600;color:#2A211A">Just looking</span>
+<span style="font-size:13px;color:#6F5F50">See everything, without an ornament</span>
+</span>
+<sc-if value="{{lookSelected}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0"><circle cx="12" cy="12" r="11" fill="#1E2B40"></circle><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if>
+</button>
+
+<button style="margin-top:14px;height:52px;border:0;border-radius:14px;font:600 16px Inter,sans-serif;cursor:pointer;background:{{joinBg}};color:{{joinFg}}">{{joinText}}</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { picked: null };
+  }
+  renderVals() {
+    var self = this;
+    var picked = this.state.picked;
+    function g(hi, mid, lo) { return 'radial-gradient(circle at 35% 30%,' + hi + ',' + mid + ' 55%,' + lo + ')'; }
+    var red = g('#E56B6B', '#C33B3B', '#8C2229'), gold = g('#F3D27A', '#D9A52B', '#9C7114'), blue = g('#74A7E0', '#2F6FB5', '#1C4A80'), silver = g('#F2F4F6', '#B8C0C8', '#7F8892'), purple = g('#B08AD6', '#7A4FA8', '#523272');
+    var list = [
+      { id: 'star', name: 'The Star', sub: 'Dad is on this one', star: true },
+      { id: 'emma', name: 'Emma', sub: 'No one yet', bg: gold },
+      { id: 'sm', name: 'Sarah & Mike', sub: 'Sarah is on this one', bg: red },
+      { id: 'alex', name: 'Alex', sub: 'No one yet', bg: blue },
+      { id: 'lees', name: 'The Lees', sub: 'Grace is on this one', bg: silver },
+      { id: 'jake', name: 'Jake', sub: 'No one yet', bg: purple },
+      { id: 'ab', name: 'Ava & Ben', sub: 'No one yet', bg: red },
+      { id: 'chris', name: 'Chris', sub: 'No one yet', bg: gold },
+      { id: 'olivia', name: 'Olivia', sub: 'No one yet', bg: blue }
+    ];
+    var on = '2px solid #1E2B40', off = '1px solid #E8DCC8';
+    var pickedRow = list.filter(function (r) { return r.id === picked; })[0];
+    var joinText = picked === 'look' ? 'Join to look around' : (pickedRow ? 'Join as ' + pickedRow.name : 'Pick one to join');
+    return {
+      rows: list.map(function (r) {
+        var sel = r.id === picked;
+        return { name: r.name, sub: r.sub, bg: r.bg || '', isStar: !!r.star, isOrn: !r.star, selected: sel, pressed: sel ? 'true' : 'false', border: sel ? on : off, pick: function () { self.setState({ picked: r.id }); } };
+      }),
+      pickLook: function () { self.setState({ picked: 'look' }); },
+      lookSelected: picked === 'look',
+      lookPressed: picked === 'look' ? 'true' : 'false',
+      lookBorder: picked === 'look' ? on : off,
+      joinText: joinText,
+      joinBg: picked ? '#1E2B40' : '#DDD5C7',
+      joinFg: picked ? '#FFF8EC' : '#4A443C'
+    };
+  }
+}
+</script>
+</body>
+</html>

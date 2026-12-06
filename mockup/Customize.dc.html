@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Customize your ornament</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F6EFE2}a:hover{color:#FFFFFF}
+.row{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:60px;padding:10px 14px;box-sizing:border-box;background:#FFFDF8;border:1px solid #E8DCC8;border-radius:14px;cursor:pointer;text-align:left;font-family:Inter,sans-serif}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#0F1B2D;font-family:Inter,sans-serif">
+<div style="display:flex;align-items:center;padding:16px 16px 0">
+<a href="Ornament.dc.html" aria-label="Back" style="width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;text-decoration:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F6EFE2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<h1 style="flex:1;margin:0 44px 0 0;text-align:center;font-family:Fraunces,serif;font-weight:600;font-size:21px;color:#F6EFE2">Your ornament</h1>
+</div>
+
+<div style="display:flex;flex-direction:column;align-items:center;margin-top:26px">
+<span style="width:26px;height:14px;background:#C9A24A;border-radius:4px 4px 0 0"></span>
+<span style="width:150px;height:150px;border-radius:50%;background:{{bauble}};display:flex;align-items:center;justify-content:center;box-shadow:0 12px 28px rgba(0,0,0,.45)">
+<span style="width:108px;height:108px;border-radius:50%;background:#EADFCB;border:3px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#8A7A66" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M15.5 14.2c3 .1 5.5 1.9 5.5 4.8"></path></svg></span>
+</span>
+<span style="margin-top:10px;padding:4px 12px;background:#F6EFE2;color:#2A211A;font-size:14px;font-weight:600;border-radius:8px;white-space:nowrap">{{tagText}}</span>
+</div>
+
+<div style="position:absolute;left:0;right:0;top:330px;bottom:0;background:#F7F1E6;border-radius:24px 24px 0 0;padding:24px 20px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+<div>
+<h2 style="margin:0;font-size:14px;font-weight:600;color:#2A211A">Ornament color</h2>
+<div style="display:flex;gap:12px;margin-top:12px">
+<sc-for list="{{swatches}}" as="s" hint-placeholder-count="6">
+<button aria-label="{{s.name}}" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" style="width:44px;height:44px;border-radius:50%;border:0;padding:0;cursor:pointer;background:{{s.bg}};box-shadow:{{s.ring}}"></button>
+</sc-for>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<label for="tagname" style="font-size:14px;font-weight:600;color:#2A211A">Name on the tag</label>
+<input id="tagname" type="text" value="{{name}}" onChange="{{onName}}" style="height:48px;padding:0 14px;border:1px solid #CDBFA8;border-radius:12px;background:#FFFDF8;font:16px Inter,sans-serif;color:#2A211A;box-sizing:border-box">
+</div>
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<button class="row"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600;color:#2A211A">Cover photo</span><span style="font-size:13px;color:#6F5F50">The picture inside the ornament</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6F5F50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+<button class="row"><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600;color:#2A211A">Family song</span><span style="font-size:13px;color:#6F5F50">Song title · Artist</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6F5F50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+</div>
+
+<button style="height:52px;border:0;border-radius:14px;background:#1E2B40;color:#FFF8EC;font:600 16px Inter,sans-serif;cursor:pointer">Save</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { color: 'Red', name: 'Sarah & Mike' };
+  }
+  renderVals() {
+    var self = this;
+    var colors = [
+      { name: 'Red', hi: '#E56B6B', mid: '#C33B3B', lo: '#8C2229' },
+      { name: 'Gold', hi: '#F3D27A', mid: '#D9A52B', lo: '#9C7114' },
+      { name: 'Silver', hi: '#F2F4F6', mid: '#B8C0C8', lo: '#7F8892' },
+      { name: 'Green', hi: '#79C08F', mid: '#3F8F5A', lo: '#26603A' },
+      { name: 'Blue', hi: '#74A7E0', mid: '#2F6FB5', lo: '#1C4A80' },
+      { name: 'Purple', hi: '#B08AD6', mid: '#7A4FA8', lo: '#523272' }
+    ];
+    function grad(c) { return 'radial-gradient(circle at 35% 30%,' + c.hi + ',' + c.mid + ' 55%,' + c.lo + ')'; }
+    var picked = colors.filter(function (c) { return c.name === self.state.color; })[0] || colors[0];
+    return {
+      bauble: grad(picked),
+      name: this.state.name,
+      tagText: this.state.name || 'Your name',
+      onName: function (e) { self.setState({ name: e.target.value }); },
+      swatches: colors.map(function (c) {
+        var on = c.name === picked.name;
+        return {
+          name: c.name,
+          bg: grad(c),
+          pressed: on ? 'true' : 'false',
+          ring: on ? '0 0 0 3px #F7F1E6, 0 0 0 5px #1E2B40' : 'inset 0 0 0 1px rgba(0,0,0,.08)',
+          pick: function () { self.setState({ color: c.name }); }
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

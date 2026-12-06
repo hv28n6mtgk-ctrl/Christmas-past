@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The tree home screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F6EFE2}a:hover{color:#FFFFFF}
+@keyframes tw{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes fall{from{transform:translateY(-40px)}to{transform:translateY(900px)}}
+.lt{position:absolute;width:7px;height:7px;border-radius:50%;animation:tw 2.4s ease-in-out infinite}
+.fl{position:absolute;top:0;border-radius:50%;background:#fff;animation:fall linear infinite}
+.orn{position:absolute;width:72px;display:flex;flex-direction:column;align-items:center;text-decoration:none}
+.bb{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.35);transition:transform .3s}
+.orn:hover .bb{transform:rotate(-6deg)}
+.ph{width:40px;height:40px;border-radius:50%;background:#EADFCB;border:2px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center}
+.cap{width:12px;height:7px;background:#C9A24A;border-radius:2px 2px 0 0}
+.tag{margin-top:4px;padding:2px 7px;background:#F6EFE2;color:#2A211A;font:600 11px/16px Inter,sans-serif;border-radius:6px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.lt,.fl{animation:none}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#0F1B2D;font-family:Inter,sans-serif">
+<header style="position:absolute;top:0;left:0;right:0;padding:24px 20px 0;display:flex;justify-content:space-between;align-items:flex-start;z-index:2">
+<div>
+<h1 style="margin:0;font-family:Fraunces,serif;font-weight:600;font-size:27px;line-height:1.15;color:#F6EFE2">Our Christmas Tree</h1>
+<p style="margin:4px 0 0;font-size:13px;color:#AEBBCC">8 ornaments</p>
+</div>
+<div style="display:flex;gap:10px">
+<button aria-label="Add an ornament" style="width:44px;height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F6EFE2" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+<button aria-label="Tree settings" style="width:44px;height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F6EFE2" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg></button>
+</div>
+</header>
+
+<div style="position:absolute;top:96px;left:0;width:390px;height:640px">
+<svg width="390" height="640" viewBox="0 0 390 640" aria-hidden="true" style="position:absolute;inset:0">
+<ellipse cx="195" cy="612" rx="170" ry="16" fill="#FFFFFF" fill-opacity=".07"></ellipse>
+<rect x="174" y="552" width="42" height="58" rx="4" fill="#5B3B24"></rect>
+<polygon points="195,300 25,560 365,560" fill="#1B5538" stroke="#1B5538" stroke-width="14" stroke-linejoin="round"></polygon>
+<polygon points="195,160 70,380 320,380" fill="#226549" stroke="#226549" stroke-width="14" stroke-linejoin="round"></polygon>
+<polygon points="195,60 115,230 275,230" fill="#2A7553" stroke="#2A7553" stroke-width="14" stroke-linejoin="round"></polygon>
+<g fill="none" stroke="#D9A441" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.5 7">
+<path d="M140,175 Q195,205 255,180"></path>
+<path d="M112,300 Q195,345 280,302"></path>
+<path d="M85,465 Q195,525 305,468"></path>
+</g>
+<rect x="52" y="576" width="44" height="34" rx="3" fill="#B53737"></rect><rect x="71" y="576" width="6" height="34" fill="#E3B04B"></rect><rect x="52" y="590" width="44" height="6" fill="#E3B04B"></rect>
+<rect x="296" y="584" width="40" height="26" rx="3" fill="#2F6FB5"></rect><rect x="313" y="584" width="6" height="26" fill="#F6EFE2"></rect><rect x="296" y="594" width="40" height="6" fill="#F6EFE2"></rect>
+</svg>
+
+<sc-if value="{{snowy}}" hint-placeholder-val="{{ false }}">
+<svg width="390" height="640" viewBox="0 0 390 640" aria-hidden="true" style="position:absolute;inset:0">
+<g fill="#F4F7FB">
+<path d="M108,237q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0Z"></path>
+<path d="M63,387q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0Z"></path>
+<path d="M18,567q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0q11,-14 22,0Z"></path>
+</g>
+</svg>
+</sc-if>
+
+<sc-for list="{{lights}}" as="l" hint-placeholder-count="18">
+<div class="lt" style="left:{{l.x}}px;top:{{l.y}}px;background:{{l.c}};box-shadow:0 0 9px 2px {{l.c}};animation-delay:{{l.d}}s"></div>
+</sc-for>
+
+<button aria-label="Open the star" style="position:absolute;left:165px;top:2px;width:60px;height:60px;border:0;background:none;padding:0;cursor:pointer;filter:drop-shadow(0 0 14px rgba(242,193,78,.75))"><svg width="60" height="60" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#F2C14E" stroke="#FFE7A3" stroke-width=".8" stroke-linejoin="round"></path></svg></button>
+
+<a href="Ornament.dc.html" class="orn" aria-label="Open Emma's ornament" style="left:159px;top:160px"><span class="cap"></span><span class="bb" style="background:radial-gradient(circle at 35% 30%,#F3D27A,#D9A52B 55%,#9C7114)"><span class="ph"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A7A66" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M15.5 14.2c3 .1 5.5 1.9 5.5 4.8"></path></svg></span></span><span class="tag">Emma</span></a>
+
+<a href="Ornament.dc.html" class="orn" aria-label="Open Sarah and Mike's ornament" style="left:109px;top:285px"><span class="cap"></span><span class="bb" style="background:radial-gradient(circle at 35% 30%,#E56B6B,#C33B3B 55%,#8C2229)"><span class="ph"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A7A66" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M15.5 14.2c3 .1 5.5 1.9 5.5 4.8"></path></svg></span></span><span class="tag">Sarah &amp; Mike</span></a>
+
+<a href="Ornament.dc.html" class="orn" aria-label="Open your ornament" style="left:209px;top:285px"><span class="cap"></span><span class="bb" style="background:radial-gradient(circle at 35% 30%,#74A7E0,#2F6FB5 55%,#1C4A80);box-shadow:0 0 0 3px #FFE7A3,0 0 22px 5px rgba(255,214,120,.7)"><span class="ph"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A7A66" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M15.5 14.2c3 .1 5.5 1.9 5.5 4.8"></path></svg></span></span><span class="tag" style="background:#FFE7A3">You</span></a>
+
+<a href="Ornament.dc.html" class="orn" aria-label="Open the Lees' ornament" style="left:84px;top:415px"><span class="cap"></span><span class="bb" style="background:radial-gradient(circle at 35% 30%,#F2F4F6,#B8C0C8 55%,#7F8892)"><span class="ph"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A7A66" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M15.5 14.2c3 .1 5.5 1.9 5.5 4.8"></path></svg></span></span><span class="tag">The Lees</span></a>
+
+<a href="Ornament.dc.html" class="orn" aria-label="Open Jake's ornament" style="left:159px;top:415px"><span class="cap"></span><span class="bb" style="background:radial-gradient(circle at 35% 30%,#B08AD6,#7A4FA8 55%,#523272)"><span class="ph"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A7A66" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M15.5 14.2c3 .1 5.5 1.9 5.5 4.8"></path></svg></span></span><span class="tag">Jake</span></a>
+
+<a href="Ornament.dc.html" class="orn" aria-label="Open Ava and Ben's ornament" style="left:234px;top:415px"><span class="cap"></span><span class="bb" style="background:radial-gradient(circle at 35% 30%,#E56B6B,#C33B3B 55%,#8C2229)"><span class="ph"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A7A66" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M15.5 14.2c3 .1 5.5 1.9 5.5 4.8"></path></svg></span></span><span class="tag">Ava &amp; Ben</span></a>
+
+<a href="Ornament.dc.html" class="orn" aria-label="Open Chris's ornament" style="left:109px;top:500px"><span class="cap"></span><span class="bb" style="background:radial-gradient(circle at 35% 30%,#F3D27A,#D9A52B 55%,#9C7114)"><span class="ph"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A7A66" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M15.5 14.2c3 .1 5.5 1.9 5.5 4.8"></path></svg></span></span><span class="tag">Chris</span></a>
+
+<a href="Ornament.dc.html" class="orn" aria-label="Open Olivia's ornament" style="left:209px;top:500px"><span class="cap"></span><span class="bb" style="background:radial-gradient(circle at 35% 30%,#74A7E0,#2F6FB5 55%,#1C4A80)"><span class="ph"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A7A66" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M15.5 14.2c3 .1 5.5 1.9 5.5 4.8"></path></svg></span></span><span class="tag">Olivia</span></a>
+</div>
+
+<p style="position:absolute;left:0;right:0;top:764px;margin:0;text-align:center;font-size:14px;color:#AEBBCC">Tap an ornament or the star to open it</p>
+
+<sc-if value="{{snow}}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none">
+<sc-for list="{{flakes}}" as="f" hint-placeholder-count="18">
+<div class="fl" style="left:{{f.x}}px;width:{{f.s}}px;height:{{f.s}}px;opacity:{{f.o}};animation-duration:{{f.dur}}s;animation-delay:-{{f.del}}s"></div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"lights":{"editor":"enum","options":["Warm white","Multicolor"],"default":"Warm white","section":"Tree"},"treeStyle":{"editor":"enum","options":["Classic green","Snow-dusted"],"default":"Classic green","section":"Tree"},"snow":{"editor":"boolean","default":true,"section":"Tree"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var multi = (this.props.lights ?? 'Warm white') === 'Multicolor';
+    var pal = ['#FF7B7B', '#FFD45C', '#7CC4FF', '#8BE59A', '#F7A6FF'];
+    var curves = [[[140, 175], [195, 205], [255, 180], 4], [[112, 300], [195, 345], [280, 302], 6], [[85, 465], [195, 525], [305, 468], 8]];
+    var lights = [];
+    var i = 0;
+    curves.forEach(function (cv) {
+      var a = cv[0], b = cv[1], c = cv[2], n = cv[3];
+      for (var k = 0; k < n; k++) {
+        var t = (k + 0.5) / n, u = 1 - t;
+        var x = u * u * a[0] + 2 * u * t * b[0] + t * t * c[0];
+        var y = u * u * a[1] + 2 * u * t * b[1] + t * t * c[1];
+        lights.push({ x: (x - 3.5).toFixed(1), y: (y - 3.5).toFixed(1), c: multi ? pal[i % 5] : '#FFD98A', d: ((i * 0.37) % 2.4).toFixed(2) });
+        i++;
+      }
+    });
+    var flakes = [];
+    for (var j = 0; j < 18; j++) {
+      flakes.push({ x: (j * 53 + 11) % 390, s: 2 + (j % 3), o: (0.45 + (j % 4) * 0.12).toFixed(2), dur: 9 + (j * 7) % 8, del: ((j * 1.7) % 12).toFixed(1) });
+    }
+    return {
+      lights: lights,
+      flakes: flakes,
+      snow: this.props.snow ?? true,
+      snowy: (this.props.treeStyle ?? 'Classic green') === 'Snow-dusted'
+    };
+  }
+}
+</script>
+</body>
+</html>
