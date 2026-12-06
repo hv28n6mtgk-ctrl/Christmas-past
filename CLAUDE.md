@@ -11,7 +11,8 @@ An iPhone app: a shared family Christmas tree where each family has an ornament 
 - Planning done; version 1 fully specced
 - Xcode project created (`ChristmasPast.xcodeproj`): data model, iCloud sync stack, unit tests. One-time manual setup in `SETUP.md`.
 - Tree screen built (`Views/Tree/`): drawn tree, twinkling lights, snow, star, ornaments laid out for 1–20, "Turn on the lights" reveal, add-ornament sheet, tree look settings
-- Next: inside an ornament (gallery, adding photos/videos), then iCloud sharing and invites
+- Ornament screen built (`Views/Ornament/`): colored header, family message card, gallery by Christmas year, add photos/videos (full-quality photos, 1080p HEVC video, 2-min cap), full-screen viewer (zoom, video, Save to Photos), caption / year / cover / delete, customize (color, name, cover). Demo tree has drawn pretend photos.
+- Next: iCloud sharing and invites, then songs (MusicKit) and "Play Through the Years"
 
 ## Building
 - Xcode 27 is at `/Applications/Xcode.app`. If `xcode-select -p` still shows CommandLineTools, prefix commands with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.

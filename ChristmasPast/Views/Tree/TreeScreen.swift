@@ -179,16 +179,13 @@ private struct TreeScene: View {
 
                 ForEach(Array(zip(ornaments, layout.slots)), id: \.0.objectID) { ornament, slot in
                     NavigationLink(value: ornament) {
-                        OrnamentBauble(
-                            name: ornament == myOrnament ? "You" : (ornament.name ?? ""),
-                            color: ornament.ornamentColor,
-                            coverThumbnail: ornament.coverItem?.thumbnail,
+                        HangingOrnament(
+                            ornament: ornament,
+                            isMine: ornament == myOrnament,
                             size: layout.baubleSize * s,
                             tagFontSize: layout.tagFontSize * s,
                             maxTagWidth: slot.maxTagWidth * s,
-                            isMine: ornament == myOrnament,
-                            isBright: reveal.ornamentsBright,
-                            showsTag: reveal.tagsShown
+                            reveal: reveal
                         )
                     }
                     .buttonStyle(PressableStyle())
@@ -227,6 +224,30 @@ private struct CircleButton: View {
                 .overlay(Circle().stroke(.white.opacity(0.18), lineWidth: 1))
         }
         .accessibilityLabel(label)
+    }
+}
+
+/// One bauble on the tree. Watches its ornament so a new cover photo or name shows up right away.
+private struct HangingOrnament: View {
+    @ObservedObject var ornament: Ornament
+    let isMine: Bool
+    let size: CGFloat
+    let tagFontSize: CGFloat
+    let maxTagWidth: CGFloat
+    let reveal: RevealState
+
+    var body: some View {
+        OrnamentBauble(
+            name: isMine ? "You" : (ornament.name ?? ""),
+            color: ornament.ornamentColor,
+            coverThumbnail: ornament.coverItem?.thumbnail,
+            size: size,
+            tagFontSize: tagFontSize,
+            maxTagWidth: maxTagWidth,
+            isMine: isMine,
+            isBright: reveal.ornamentsBright,
+            showsTag: reveal.tagsShown
+        )
     }
 }
 

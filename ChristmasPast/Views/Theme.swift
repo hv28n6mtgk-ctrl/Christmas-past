@@ -8,7 +8,18 @@ enum Theme {
     static let starGold = Color(hex: 0xF2C14E)
     static let paleGold = Color(hex: 0xFFE7A3)   // "your ornament" glow, star outline
     static let ink = Color(hex: 0x2A211A)        // text on cream cards
-    static let paper = Color(hex: 0xFFFDF8)      // ornament screen background
+    static let paper = Color(hex: 0xFFFDF8)      // cards, text fields
+
+    // Inside an ornament
+    static let page = Color(hex: 0xF7F1E6)       // page behind the gallery
+    static let headerText = Color(hex: 0xFFF8EC) // text on the colored header
+    static let brown = Color(hex: 0x8A5A3C)      // "OUR MESSAGE", pencil
+    static let muted = Color(hex: 0x6F5F50)      // counts, hints
+    static let signature = Color(hex: 0x6B5A4A)
+    static let cardBorder = Color(hex: 0xE8DCC8)
+    static let fieldBorder = Color(hex: 0xCDBFA8)
+    static let navyButton = Color(hex: 0x1E2B40) // Save on the customize screen
+    static let placeholder = Color(hex: 0xEADFCB)
 
     static let treeDark = Color(hex: 0x1B5538)
     static let treeMid = Color(hex: 0x226549)
@@ -29,6 +40,18 @@ extension OrnamentColor {
         case .green: [Color(hex: 0x79C08F), Color(hex: 0x3F8F5A), Color(hex: 0x26603A)]
         case .blue: [Color(hex: 0x74A7E0), Color(hex: 0x2F6FB5), Color(hex: 0x1C4A80)]
         case .purple: [Color(hex: 0xB08AD6), Color(hex: 0x7A4FA8), Color(hex: 0x523272)]
+        }
+    }
+
+    /// Solid color behind the ornament screen's header (deeper than the bauble so cream text reads well).
+    var headerColor: Color {
+        switch self {
+        case .red: Color(hex: 0xA8323A)
+        case .gold: Color(hex: 0x8F6A16)
+        case .silver: Color(hex: 0x6E7782)
+        case .green: Color(hex: 0x2F7148)
+        case .blue: Color(hex: 0x275E9C)
+        case .purple: Color(hex: 0x66408F)
         }
     }
 
