@@ -1,0 +1,58 @@
+import SwiftUI
+
+/// Colors from the approved mockup (mockup/*.dc.html).
+enum Theme {
+    static let night = Color(hex: 0x0F1B2D)      // sky behind the tree
+    static let cream = Color(hex: 0xF6EFE2)      // titles, name tags
+    static let mist = Color(hex: 0xAEBBCC)       // secondary text on the night sky
+    static let starGold = Color(hex: 0xF2C14E)
+    static let paleGold = Color(hex: 0xFFE7A3)   // "your ornament" glow, star outline
+    static let ink = Color(hex: 0x2A211A)        // text on cream cards
+    static let paper = Color(hex: 0xFFFDF8)      // ornament screen background
+
+    static let treeDark = Color(hex: 0x1B5538)
+    static let treeMid = Color(hex: 0x226549)
+    static let treeLight = Color(hex: 0x2A7553)
+    static let trunk = Color(hex: 0x5B3B24)
+    static let garland = Color(hex: 0xD9A441)
+    static let warmLight = Color(hex: 0xFFD98A)
+    static let multicolorLights: [Color] = [0xFF7B7B, 0xFFD45C, 0x7CC4FF, 0x8BE59A, 0xF7A6FF].map { Color(hex: $0) }
+}
+
+extension OrnamentColor {
+    /// The bauble's radial gradient: highlight (top-left), middle, shadow.
+    var gradientColors: [Color] {
+        switch self {
+        case .red: [Color(hex: 0xE56B6B), Color(hex: 0xC33B3B), Color(hex: 0x8C2229)]
+        case .gold: [Color(hex: 0xF3D27A), Color(hex: 0xD9A52B), Color(hex: 0x9C7114)]
+        case .silver: [Color(hex: 0xF2F4F6), Color(hex: 0xB8C0C8), Color(hex: 0x7F8892)]
+        case .green: [Color(hex: 0x79C08F), Color(hex: 0x3F8F5A), Color(hex: 0x26603A)]
+        case .blue: [Color(hex: 0x74A7E0), Color(hex: 0x2F6FB5), Color(hex: 0x1C4A80)]
+        case .purple: [Color(hex: 0xB08AD6), Color(hex: 0x7A4FA8), Color(hex: 0x523272)]
+        }
+    }
+
+    var gradient: RadialGradient {
+        RadialGradient(
+            stops: [
+                .init(color: gradientColors[0], location: 0),
+                .init(color: gradientColors[1], location: 0.55),
+                .init(color: gradientColors[2], location: 1),
+            ],
+            center: UnitPoint(x: 0.35, y: 0.3),
+            startRadius: 0,
+            endRadius: 40
+        )
+    }
+}
+
+extension Color {
+    init(hex: UInt32) {
+        self.init(
+            .sRGB,
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255
+        )
+    }
+}

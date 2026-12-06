@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="23000" systemVersion="25A000" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithCloudKit="YES" userDefinedModelVersionIdentifier="">
+    <entity name="MediaFile" representedClassName="MediaFile" syncable="YES" codeGenerationType="class">
+        <attribute name="data" optional="YES" attributeType="Binary" allowsExternalBinaryDataStorage="YES"/>
+        <relationship name="item" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="MediaItem" inverseName="file" inverseEntity="MediaItem"/>
+    </entity>
+    <entity name="MediaItem" representedClassName="MediaItem" syncable="YES" codeGenerationType="class">
+        <attribute name="addedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="addedByName" optional="YES" attributeType="String"/>
+        <attribute name="addedByUserID" optional="YES" attributeType="String"/>
+        <attribute name="caption" optional="YES" attributeType="String"/>
+        <attribute name="christmasYear" optional="YES" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="durationSeconds" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="kind" optional="YES" attributeType="String" defaultValueString="photo"/>
+        <attribute name="pixelHeight" optional="YES" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="pixelWidth" optional="YES" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="takenAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="thumbnail" optional="YES" attributeType="Binary" allowsExternalBinaryDataStorage="YES"/>
+        <attribute name="uuid" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <relationship name="file" optional="YES" maxCount="1" deletionRule="Cascade" destinationEntity="MediaFile" inverseName="item" inverseEntity="MediaFile"/>
+        <relationship name="ornament" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Ornament" inverseName="media" inverseEntity="Ornament"/>
+    </entity>
+    <entity name="Member" representedClassName="Member" syncable="YES" codeGenerationType="class">
+        <attribute name="displayName" optional="YES" attributeType="String"/>
+        <attribute name="joinedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="role" optional="YES" attributeType="String" defaultValueString="family"/>
+        <attribute name="userID" optional="YES" attributeType="String"/>
+        <attribute name="uuid" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <relationship name="ornament" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Ornament" inverseName="members" inverseEntity="Ornament"/>
+        <relationship name="tree" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Tree" inverseName="members" inverseEntity="Tree"/>
+    </entity>
+    <entity name="Ornament" representedClassName="Ornament" syncable="YES" codeGenerationType="class">
+        <attribute name="color" optional="YES" attributeType="String" defaultValueString="red"/>
+        <attribute name="coverMediaID" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="familyMessage" optional="YES" attributeType="String"/>
+        <attribute name="isStar" optional="YES" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="name" optional="YES" attributeType="String" defaultValueString=""/>
+        <attribute name="position" optional="YES" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="songArtist" optional="YES" attributeType="String"/>
+        <attribute name="songArtworkURL" optional="YES" attributeType="String"/>
+        <attribute name="songCatalogID" optional="YES" attributeType="String"/>
+        <attribute name="songTitle" optional="YES" attributeType="String"/>
+        <attribute name="uuid" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <relationship name="media" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="MediaItem" inverseName="ornament" inverseEntity="MediaItem"/>
+        <relationship name="members" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Member" inverseName="ornament" inverseEntity="Member"/>
+        <relationship name="tree" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Tree" inverseName="ornaments" inverseEntity="Tree"/>
+    </entity>
+    <entity name="Tree" representedClassName="Tree" syncable="YES" codeGenerationType="class">
+        <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="lights" optional="YES" attributeType="String" defaultValueString="warm"/>
+        <attribute name="name" optional="YES" attributeType="String" defaultValueString="Our Christmas Tree"/>
+        <attribute name="snowOn" optional="YES" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <attribute name="style" optional="YES" attributeType="String" defaultValueString="classic"/>
+        <attribute name="uuid" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <relationship name="members" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Member" inverseName="tree" inverseEntity="Member"/>
+        <relationship name="ornaments" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="Ornament" inverseName="tree" inverseEntity="Ornament"/>
+    </entity>
+</model>
