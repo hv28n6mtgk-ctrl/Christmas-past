@@ -124,6 +124,35 @@ extension Tree {
         return ornament
     }
 
+    /// Moves ornaments to a new place in the hook order (from a list's drag to reorder).
+    func moveOrnaments(fromOffsets source: IndexSet, toOffset destination: Int) {
+        let list = familyOrnaments
+        let moving = source.compactMap { list.indices.contains($0) ? list[$0] : nil }
+        var reordered = list.enumerated().filter { !source.contains($0.offset) }.map(\.element)
+        let insertAt = destination - source.filter { $0 < destination }.count
+        reordered.insert(contentsOf: moving, at: min(max(insertAt, 0), reordered.count))
+        renumber(reordered)
+    }
+
+    /// Deletes a family ornament with all its photos and videos. The people on it stay, just looking
+    /// (owner and co-owners keep their role). The others close up the gap.
+    func deleteOrnament(_ ornament: Ornament) {
+        guard !ornament.isStar, let context = ornament.managedObjectContext else { return }
+        for person in ornament.people {
+            person.move(to: nil)
+        }
+        let remaining = familyOrnaments.filter { $0 != ornament }
+        context.delete(ornament)
+        renumber(remaining)
+    }
+
+    /// Hooks 0, 1, 2… in this order. Only changed ones are touched, so iCloud sends as little as possible.
+    private func renumber(_ ornaments: [Ornament]) {
+        for (index, ornament) in ornaments.enumerated() where ornament.position != Int16(index) {
+            ornament.position = Int16(index)
+        }
+    }
+
     /// What a given person may do on this tree. `isOwner` is true on the phone that created it.
     func permissions(forUserID userID: String?, isOwner: Bool) -> TreePermissions {
         TreePermissions(isOwner: isOwner, me: userID.flatMap { member(withUserID: $0) })

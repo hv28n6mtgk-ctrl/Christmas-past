@@ -1,9 +1,8 @@
 import CoreData
 import SwiftUI
 
-/// Tree settings: name and look, family (invite, members), "Replay the lights", switching trees,
+/// Tree settings: name and look, family (invite, ornaments, members), "Replay the lights", switching trees,
 /// and leaving (or, for the owner, deleting) the tree.
-/// Ornament order and renaming come in a later step.
 struct TreeSettingsView: View {
     @ObservedObject var tree: Tree
     let permissions: TreePermissions
@@ -46,6 +45,17 @@ struct TreeSettingsView: View {
                     if canEdit {
                         Button { inviting = true } label: {
                             Label("Invite Family", systemImage: "person.badge.plus")
+                        }
+                    }
+                    if canEdit {
+                        NavigationLink {
+                            OrnamentsSettingsView(tree: tree)
+                        } label: {
+                            LabeledContent {
+                                Text(verbatim: "\(tree.familyOrnaments.count)")
+                            } label: {
+                                Label("Ornaments", systemImage: "circle.grid.2x2")
+                            }
                         }
                     }
                     NavigationLink {

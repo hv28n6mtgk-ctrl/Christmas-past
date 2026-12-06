@@ -47,7 +47,7 @@ struct TreeScreen: View {
         }
         .onChange(of: tree.uuid) { setUpReveal() }
         .sheet(isPresented: $showingAddOrnament) {
-            AddOrnamentSheet(tree: tree)
+            OrnamentEditorSheet(tree: tree)
         }
         .sheet(isPresented: $showingSettings, onDismiss: setUpReveal) {
             TreeSettingsView(tree: tree, permissions: permissions)

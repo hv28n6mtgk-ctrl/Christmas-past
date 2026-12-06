@@ -171,6 +171,10 @@ struct OrnamentScreen: View {
         // The open ornament's song plays (TreeScreen stops it when you're back on the tree).
         .onAppear { SongPlayer.shared.open(ornament.song) }
         .onChange(of: ornament.songCatalogID) { SongPlayer.shared.open(ornament.song) }
+        // Someone deleted this ornament (here or on another phone): back to the tree.
+        .onReceive(NotificationCenter.default.publisher(for: .NSManagedObjectContextObjectsDidChange, object: context)) { _ in
+            if ornament.isDeleted || ornament.managedObjectContext == nil { dismiss() }
+        }
         .onChange(of: media.count) { _, count in
             if count == 0 { isSelecting = false }
         }
