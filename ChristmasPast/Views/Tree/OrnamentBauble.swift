@@ -11,6 +11,8 @@ struct OrnamentBauble: View {
     let size: CGFloat
     let tagFontSize: CGFloat
     let maxTagWidth: CGFloat
+    /// Nudges the name tag left or right of center, to make room for a long name.
+    var tagOffset: CGFloat = 0
     /// Your own ornament glows so you can find it.
     let isMine: Bool
     /// False while the tree is dark (before "Turn on the lights").
@@ -47,7 +49,7 @@ struct OrnamentBauble: View {
         .overlay(alignment: .top) {
             tag
                 .frame(width: maxTagWidth)
-                .offset(y: size + 4 * k + (showsTag ? 0 : -4 * k))
+                .offset(x: tagOffset, y: size + 4 * k + (showsTag ? 0 : -4 * k))
                 .opacity(showsTag ? 1 : 0)
         }
     }

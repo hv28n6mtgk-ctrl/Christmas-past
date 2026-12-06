@@ -193,12 +193,20 @@ private struct TreeScene: View {
     let reveal: RevealState
     let reduceMotion: Bool
 
+    @State private var nameRevision = 0
+
+    private func tagName(for ornament: Ornament) -> String {
+        HangingOrnament.tagName(for: ornament, isMine: ornament == myOrnament)
+    }
+
     var body: some View {
         GeometryReader { geometry in
             let design = TreeGeometry.size
             let s = min(geometry.size.width / design.width, geometry.size.height / design.height)
+            let _ = nameRevision  // measure the tags again when someone renames an ornament
             let ornaments = tree.familyOrnaments
             let layout = OrnamentLayout(count: ornaments.count)
+            let tags = layout.tagSpans(for: ornaments.map { tagName(for: $0) })
 
             ZStack(alignment: .topLeading) {
                 TreeArtView(style: tree.treeStyle)
@@ -207,14 +215,16 @@ private struct TreeScene: View {
                     .opacity(reveal.garlandBright ? 0.9 : 0.3)
                 TreeLightsView(style: tree.lightsStyle, litAt: reveal.litAt, reduceMotion: reduceMotion)
 
-                ForEach(Array(zip(ornaments, layout.slots)), id: \.0.objectID) { ornament, slot in
+                ForEach(Array(zip(ornaments, layout.slots).enumerated()), id: \.element.0.objectID) { index, item in
+                    let (ornament, slot) = item
                     NavigationLink(value: ornament) {
                         HangingOrnament(
                             ornament: ornament,
                             isMine: ornament == myOrnament,
                             size: layout.baubleSize * s,
                             tagFontSize: layout.tagFontSize * s,
-                            maxTagWidth: slot.maxTagWidth * s,
+                            maxTagWidth: tags[index].width * s,
+                            tagOffset: tags[index].offset * s,
                             reveal: reveal
                         )
                     }
@@ -235,6 +245,11 @@ private struct TreeScene: View {
             .frame(width: design.width * s, height: design.height * s)
             .disabled(reveal.isDark)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        // Tag widths depend on every name in a row, so a rename (here or from another phone) re-measures them.
+        .onReceive(NotificationCenter.default.publisher(for: .NSManagedObjectContextObjectsDidChange)) { note in
+            let changed = [NSUpdatedObjectsKey, NSRefreshedObjectsKey].flatMap { note.userInfo?[$0] as? Set<NSManagedObject> ?? [] }
+            if changed.contains(where: { $0 is Ornament }) { nameRevision += 1 }
         }
     }
 }
@@ -266,16 +281,23 @@ private struct HangingOrnament: View {
     let size: CGFloat
     let tagFontSize: CGFloat
     let maxTagWidth: CGFloat
+    let tagOffset: CGFloat
     let reveal: RevealState
+
+    /// Your own ornament just says "You", so you can find it.
+    static func tagName(for ornament: Ornament, isMine: Bool) -> String {
+        isMine ? "You" : (ornament.name ?? "")
+    }
 
     var body: some View {
         OrnamentBauble(
-            name: isMine ? "You" : (ornament.name ?? ""),
+            name: Self.tagName(for: ornament, isMine: isMine),
             color: ornament.ornamentColor,
             coverThumbnail: ornament.coverItem?.thumbnail,
             size: size,
             tagFontSize: tagFontSize,
             maxTagWidth: maxTagWidth,
+            tagOffset: tagOffset,
             isMine: isMine,
             isBright: reveal.ornamentsBright,
             showsTag: reveal.tagsShown

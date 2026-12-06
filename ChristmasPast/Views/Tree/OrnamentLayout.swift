@@ -1,4 +1,4 @@
-import CoreGraphics
+import UIKit
 
 /// Where ornaments hang for a tree with `count` of them (1 to 20), in the 390×640 design space.
 ///
@@ -11,8 +11,8 @@ struct OrnamentLayout {
     struct Slot {
         /// Center of the bauble.
         let center: CGPoint
-        /// Widest the name tag may be before it's cut off with "…".
-        let maxTagWidth: CGFloat
+        /// Which row it hangs on, counting from the top.
+        let row: Int
     }
 
     let baubleSize: CGFloat
@@ -107,13 +107,122 @@ struct OrnamentLayout {
         for (row, y) in ys.enumerated() {
             let n = counts[row]
             let gap = n > 1 ? min(Self.widestSpacing, 2 * max(reaches[row], 0) / CGFloat(n - 1)) : Self.widestSpacing
-            let maxTagWidth = n > 1 ? min(110, gap - 4) : 110
             for i in 0..<n {
                 let x = Self.centerX + (CGFloat(i) - CGFloat(n - 1) / 2) * gap
-                slots.append(Slot(center: CGPoint(x: x, y: y), maxTagWidth: maxTagWidth))
+                slots.append(Slot(center: CGPoint(x: x, y: y), row: row))
             }
         }
         self.slots = slots
+    }
+}
+
+// MARK: - Name tags
+
+extension OrnamentLayout {
+    /// Widest any name tag gets, even with room to spare.
+    static let widestTag: CGFloat = 110
+    /// Space kept between two tags side by side.
+    static let tagGap: CGFloat = 4
+
+    /// Where the name tag sits under a bauble, and how tall it is (as `OrnamentBauble` draws it).
+    func tagTop(_ slot: Slot) -> CGFloat {
+        slot.center.y + baubleSize / 2 + 4 * baubleSize / 56
+    }
+
+    var tagHeight: CGFloat { tagFontSize * 1.2 + 4 * tagFontSize / 11 }
+
+    /// How much room a name tag gets: its width either side of the bauble's center. A tag can sit a
+    /// little off center (toward a neighbor with a short name) so a longer name fits.
+    struct TagSpan {
+        var left: CGFloat
+        var right: CGFloat
+        var width: CGFloat { left + right }
+        /// How far the tag's center sits from the bauble's center (positive is to the right).
+        var offset: CGFloat { (right - left) / 2 }
+    }
+
+    /// Farthest a tag may slide off center: it always stays under its own ornament.
+    var maxTagShift: CGFloat { baubleSize / 4 }
+
+    /// Room for each name tag, for these names (in slot order).
+    func tagSpans(for names: [String]) -> [TagSpan] {
+        tagSpans(natural: names.map { Self.naturalTagWidth($0, fontSize: tagFontSize) })
+    }
+
+    /// A tag's full width for a name: the text plus its padding (and a point to spare against rounding).
+    static func naturalTagWidth(_ name: String, fontSize: CGFloat) -> CGFloat {
+        let font = UIFont.systemFont(ofSize: fontSize, weight: .semibold)
+        let text = (name as NSString).size(withAttributes: [.font: font]).width
+        return ceil(text) + 14 * fontSize / 11 + 2
+    }
+
+    /// Shares the room in each row between neighbors: a short name ("Liam") leaves its spare room to the
+    /// longer names beside it, so fewer get cut off with "…". Every tag also stays clear of other
+    /// ornaments, with its top on the branches.
+    func tagSpans(natural: [CGFloat]) -> [TagSpan] {
+        precondition(natural.count == slots.count)
+        let r = baubleSize / 2
+        let k = baubleSize / 56
+        let wants = natural.map { min($0, Self.widestTag) }
+
+        // The most room each side of each tag, before thinking about its neighbors in the row.
+        let limits: [(left: CGFloat, right: CGFloat)] = slots.map { slot in
+            let x = slot.center.x
+            let top = tagTop(slot)
+            let treeReach = TreeGeometry.halfWidth(atY: top + 1) + 5
+            var left = min(x - (Self.centerX - treeReach), x - 2)
+            var right = min(Self.centerX + treeReach - x, TreeGeometry.size.width - x - 2)
+            // Ornaments on the row below can reach up beside a tag: stop short of them.
+            for other in slots where other.row != slot.row {
+                guard other.center.y - r - 7 * k < top + tagHeight - 1, other.center.y + r > top + 1 else { continue }
+                let dx = other.center.x - x
+                guard abs(dx) > r else { continue }
+                if dx < 0 { left = min(left, -dx - r - 2) } else { right = min(right, dx - r - 2) }
+            }
+            return (max(left, 0), max(right, 0))
+        }
+
+        func neighbor(_ i: Int, _ step: Int) -> Int? {
+            let j = i + step
+            return slots.indices.contains(j) && slots[j].row == slots[i].row ? j : nil
+        }
+        func between(_ i: Int, _ j: Int) -> CGFloat {
+            abs(slots[j].center.x - slots[i].center.x) - Self.tagGap
+        }
+
+        // First, centered: shortest names first, so each longer one gets what its neighbors left.
+        // A neighbor not sized yet has a longer name, and gets at least half the space between.
+        var spans = [TagSpan?](repeating: nil, count: slots.count)
+        let order = slots.indices.sorted { wants[$0] < wants[$1] }
+        for i in order {
+            var half = min(wants[i] / 2, limits[i].left, limits[i].right)
+            if let j = neighbor(i, -1) { half = min(half, spans[j].map { between(i, j) - $0.right } ?? between(i, j) / 2) }
+            if let j = neighbor(i, 1) { half = min(half, spans[j].map { between(i, j) - $0.left } ?? between(i, j) / 2) }
+            spans[i] = TagSpan(left: max(half, 0), right: max(half, 0))
+        }
+
+        // Then anyone still cut short slides toward whichever side has room to spare.
+        for i in order {
+            guard var span = spans[i] else { continue }
+            let need = wants[i] - span.width
+            guard need > 0.5 else { continue }
+            var roomLeft = limits[i].left
+            var roomRight = limits[i].right
+            if let j = neighbor(i, -1), let other = spans[j] { roomLeft = min(roomLeft, between(i, j) - other.right) }
+            if let j = neighbor(i, 1), let other = spans[j] { roomRight = min(roomRight, between(i, j) - other.left) }
+            let spareLeft = max(roomLeft - span.left, 0)
+            let spareRight = max(roomRight - span.right, 0)
+            var growLeft = min(spareLeft, need / 2)
+            var growRight = min(spareRight, need - growLeft)
+            growLeft = min(spareLeft, need - growRight)
+            // Keep it under its ornament.
+            growRight = min(growRight, growLeft + 2 * maxTagShift + (span.left - span.right))
+            growLeft = min(growLeft, growRight + 2 * maxTagShift + (span.right - span.left))
+            span.left += max(growLeft, 0)
+            span.right += max(growRight, 0)
+            spans[i] = span
+        }
+        return spans.map { $0 ?? TagSpan(left: 0, right: 0) }
     }
 }
 
