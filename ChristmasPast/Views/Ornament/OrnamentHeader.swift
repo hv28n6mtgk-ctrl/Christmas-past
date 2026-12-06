@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// The colored top of an ornament screen: back button, the bauble with its cover photo, and the name.
-/// The star shows the star instead of a bauble.
+/// The colored top of an ornament screen: back button, speaker, the bauble with its cover photo,
+/// the name and the family's song. The star shows the star instead of a bauble.
 struct OrnamentHeader: View {
     @ObservedObject var ornament: Ornament
     let color: Color
@@ -11,18 +11,30 @@ struct OrnamentHeader: View {
     let bottomPadding: CGFloat
     let onBack: () -> Void
     let onCustomize: () -> Void
+    let onPickSong: () -> Void
     let onSelect: () -> Void
+
+    private var player: SongPlayer { .shared }
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 10) {
                 HeaderButton(systemImage: "chevron.left", label: "Back to the tree", action: onBack)
                 Spacer()
-                if canEdit && (!ornament.isStar || hasMedia) {
+                if ornament.song != nil {
+                    HeaderButton(
+                        systemImage: player.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill",
+                        label: player.isMuted ? "Play the song" : "Mute the song"
+                    ) {
+                        player.setMuted(!player.isMuted)
+                    }
+                }
+                if canEdit {
                     Menu {
                         if !ornament.isStar {
                             Button("Customize Ornament", systemImage: "paintpalette", action: onCustomize)
                         }
+                        Button(ornament.song == nil ? "Pick a Song" : "Change Song", systemImage: "music.note", action: onPickSong)
                         if hasMedia {
                             Button("Select Photos to Delete", systemImage: "checkmark.circle", action: onSelect)
                         }
@@ -53,6 +65,9 @@ struct OrnamentHeader: View {
                 .multilineTextAlignment(.center)
                 .padding(.top, 10)
                 .accessibilityAddTraits(.isHeader)
+
+            SongPill(ornament: ornament, canEdit: canEdit, onPick: onPickSong)
+                .padding(.top, 12)
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)

@@ -40,6 +40,8 @@ struct TreeScreen: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .onAppear {
+            // Back on the tree: the ornament's song stops.
+            SongPlayer.shared.close()
             setUpReveal()
             tidyMyMembership()
         }

@@ -34,7 +34,35 @@ enum DemoData {
         }
         seedMembers(in: tree, guest: guest, persistence: persistence)
         seedPhotos(in: tree, persistence: persistence)
+        seedSongs(in: tree)
         persistence.save()
+    }
+
+    // MARK: - Songs
+
+    /// Real Apple Music songs, so the 30-second previews play in the simulator.
+    /// "Our family" (yours, as the owner) has none, to show "Pick a song".
+    private static func seedSongs(in tree: Tree) {
+        func song(_ id: String, _ title: String, _ artist: String, _ art: String) -> SongChoice {
+            SongChoice(catalogID: id, title: title, artist: artist,
+                       artworkURL: URL(string: "https://is1-ssl.mzstatic.com/image/thumb/\(art)/600x600bb.jpg"))
+        }
+        tree.star?.song = song("1434776907", "White Christmas", "Bing Crosby",
+                               "Music122/v4/ea/6a/a6/ea6aa6ed-8a9a-e1c7-6224-713989b9cfd8/06UMGIM02034.rgb.jpg")
+        let songs: [Int: SongChoice] = [
+            0: song("585972803", "All I Want for Christmas Is You", "Mariah Carey",
+                    "Music124/v4/c6/b7/27/c6b727f7-3a32-6b43-cee2-05bb71daf1cf/dj.itfmdeif.jpg"),
+            1: song("1444032015", "Rockin' Around the Christmas Tree", "Brenda Lee",
+                    "Music116/v4/d4/ea/6b/d4ea6b89-f9ac-f476-270d-66931315bc4c/06UMGIM02727.rgb.jpg"),
+            3: song("255615879", "Feliz Navidad", "Jos\u{00E9} Feliciano",
+                    "Music125/v4/cf/a7/f8/cfa7f807-e9a6-758d-97e0-f1cd843b5a20/mzi.vcbwvmqu.jpg"),
+            4: song("1768182689", "Jingle Bell Rock", "Bobby Helms",
+                    "Music221/v4/ef/1a/c2/ef1ac2d5-7f9e-fa8b-3f9c-5cac6a56a1ca/24UMGIM45455.rgb.jpg"),
+        ]
+        let ornaments = tree.familyOrnaments
+        for (index, choice) in songs where index < ornaments.count {
+            ornaments[index].song = choice
+        }
     }
 
     // MARK: - Pretend family

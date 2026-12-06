@@ -60,6 +60,17 @@ struct TreeSettingsView: View {
                 }
 
                 Section {
+                    Toggle("Play songs", isOn: Binding(
+                        get: { !SongPlayer.shared.isMuted },
+                        set: { SongPlayer.shared.setMuted(!$0) }
+                    ))
+                } header: {
+                    Text("Music")
+                } footer: {
+                    Text("Each ornament\u{2019}s song plays when you open it. You can also tap the speaker on any ornament. Just for this iPhone.")
+                }
+
+                Section {
                     Button("Replay the lights") {
                         if let treeID = tree.uuid {
                             RevealStore.replay(treeID: treeID)

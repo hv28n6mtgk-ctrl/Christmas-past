@@ -106,6 +106,7 @@ private struct TreeGate: View {
                     .navigationDestination(for: Ornament.self) { OrnamentScreen(ornament: $0) }
             }
             .transition(.opacity)
+            .onDisappear { SongPlayer.shared.close() }
         }
     }
 }

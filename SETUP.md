@@ -26,7 +26,7 @@ Things only you can do, in order. Bundle ID: `com.ChristmasPast.app` · iCloud c
    - Containers: **iCloud.com.ChristmasPast.app** checked. If it's red or missing, click the refresh button under the list. If it's still missing, click **+** and type `iCloud.com.ChristmasPast.app` exactly. ⚠️ Containers can never be deleted, so check the spelling.
    - **Push Notifications** and **Background Modes → Remote notifications** should already be there. If Background Modes is missing, click **+ Capability**, add it, and tick **Remote notifications**.
 
-7. **Turn on MusicKit** (Apple Developer website). Go to developer.apple.com/account → **Certificates, IDs & Profiles** → **Identifiers** → `com.ChristmasPast.app` → **App Services** tab → tick **MusicKit** → **Save**. Not needed until songs are built, but it's quick now.
+7. **Turn on MusicKit** (Apple Developer website). Go to developer.apple.com/account → **Certificates, IDs & Profiles** → **Identifiers** → `com.ChristmasPast.app` → **App Services** tab → tick **MusicKit** → **Save**. Songs are built now: without this, Apple Music members only hear 30-second previews.
 
 8. **Run it on your iPhone.**
    - On the iPhone (first time only): Settings → Privacy & Security → **Developer Mode** → on, then restart.

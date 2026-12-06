@@ -20,6 +20,8 @@ struct OrnamentScreen: View {
     @State private var isSelecting = false
     @State private var selection: Set<NSManagedObjectID> = []
     @State private var confirmingDelete = false
+    @State private var pickingSong = false
+    @State private var playingYears = false
 
     private let persistence = PersistenceController.shared
 
@@ -49,6 +51,11 @@ struct OrnamentScreen: View {
         !(ornament.familyMessage ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    /// The star's photos for "Play Through the Years", oldest first.
+    private var slideshowPhotos: [MediaItem] {
+        ornament.isStar ? YearsSlideshow.order(Array(media)) : []
+    }
+
     private var sections: [GallerySection] {
         var result: [GallerySection] = []
         for item in media {
@@ -73,6 +80,7 @@ struct OrnamentScreen: View {
                     bottomPadding: hasMessage || canEdit ? 48 : 28,
                     onBack: { dismiss() },
                     onCustomize: { customizing = true },
+                    onPickSong: { pickingSong = true },
                     onSelect: { withAnimation { isSelecting = true } }
                 )
 
@@ -80,6 +88,11 @@ struct OrnamentScreen: View {
                     MessageCard(ornament: ornament, canEdit: canEdit) { editingMessage = true }
                         .padding(.horizontal, 16)
                         .padding(.top, -28)
+                }
+
+                if ornament.isStar && slideshowPhotos.count >= 2 {
+                    PlayYearsButton(photos: slideshowPhotos) { playingYears = true }
+                        .padding(.top, hasMessage || canEdit ? 20 : 4)
                 }
 
                 if media.isEmpty {
@@ -143,6 +156,21 @@ struct OrnamentScreen: View {
         .fullScreenCover(item: $viewing) { start in
             MediaViewer(items: Array(media), start: start, ornament: ornament, canEdit: canEdit)
         }
+        .fullScreenCover(isPresented: $playingYears) {
+            YearsSlideshow(photos: slideshowPhotos)
+        }
+        .sheet(isPresented: $pickingSong) {
+            SongPickerSheet(
+                title: ornament.isStar ? "The Star\u{2019}s Song" : "Family Song",
+                current: ornament.song
+            ) { choice in
+                ornament.song = choice
+                persistence.save()
+            }
+        }
+        // The open ornament's song plays (TreeScreen stops it when you're back on the tree).
+        .onAppear { SongPlayer.shared.open(ornament.song) }
+        .onChange(of: ornament.songCatalogID) { SongPlayer.shared.open(ornament.song) }
         .onChange(of: media.count) { _, count in
             if count == 0 { isSelecting = false }
         }
@@ -253,5 +281,35 @@ struct GallerySection {
         if photos > 0 && videos > 0 { return "\(items.count) photos & videos" }
         if videos > 0 { return videos == 1 ? "1 video" : "\(videos) videos" }
         return photos == 1 ? "1 photo" : "\(photos) photos"
+    }
+}
+
+/// The star's big gold "Play Through the Years" button, with the years it covers.
+private struct PlayYearsButton: View {
+    let photos: [MediaItem]
+    let action: () -> Void
+
+    private var detail: String {
+        let count = "\(photos.count) photos"
+        if let range = YearsSlideshow.yearRange(photos) { return "Christmas \(range) \u{00B7} \(count)" }
+        return count
+    }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Button(action: action) {
+                Label("Play Through the Years", systemImage: "play.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
+                    .padding(.horizontal, 28)
+                    .frame(height: 52)
+                    .background(Theme.starGold, in: Capsule())
+                    .shadow(color: Color(hex: 0xB07D12).opacity(0.35), radius: 10, y: 6)
+            }
+            Text(detail)
+                .font(.system(size: 13))
+                .foregroundStyle(Theme.muted)
+        }
+        .frame(maxWidth: .infinity)
     }
 }

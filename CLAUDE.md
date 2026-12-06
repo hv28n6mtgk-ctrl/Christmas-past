@@ -13,7 +13,8 @@ An iPhone app: a shared family Christmas tree where each family has an ornament 
 - Tree screen built (`Views/Tree/`): drawn tree, twinkling lights, snow, star, ornaments laid out for 1–20, "Turn on the lights" reveal, add-ornament sheet, tree look settings
 - Ornament screen built (`Views/Ornament/`): colored header, family message card, gallery by Christmas year, add photos/videos (full-quality photos, 1080p HEVC video, 2-min cap), full-screen viewer (zoom, video, Save to Photos), caption / year / cover / delete, customize (color, name, cover). Demo tree has drawn pretend photos.
 - Sharing built (`Model/Sharing.swift`, `Model/Family.swift`, `Views/Family/`): one invite link per tree (Invite sheet with QR code), join screen ("Which one is you?"), family members screen (co-owner, change ornament, view-only, remove), leave / delete tree, welcome + create-tree screens. Real sharing still needs a test on two phones with two Apple IDs.
-- Next: songs (MusicKit) and "Play Through the Years"; ornament rename / reorder / delete in Settings
+- Songs built (`Music/`, `Views/Ornament/SongPill.swift`, `SongPickerSheet.swift`): song in the ornament header with speaker button, song picker (search, previews, Christmas favorites), full songs for Apple Music subscribers and 30-second previews otherwise, Settings → Play songs. "Play Through the Years" slideshow on the star (`YearsSlideshow.swift`). Full-song playback still needs a test on a real iPhone with Apple Music.
+- Next: ornament rename / reorder / delete in Settings, app icon, App Store prep
 
 ## Building
 - Xcode 27 is at `/Applications/Xcode.app`. If `xcode-select -p` still shows CommandLineTools, prefix commands with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.

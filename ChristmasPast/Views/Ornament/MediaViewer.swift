@@ -337,15 +337,22 @@ private struct VideoPage: View {
             if isCurrent { play(newPlayer) }
         }
         .onChange(of: isCurrent) { _, isCurrent in
-            if isCurrent, let player { play(player) } else { player?.pause() }
+            if isCurrent, let player { play(player) } else { pause() }
         }
-        .onDisappear { player?.pause() }
+        .onDisappear { pause() }
     }
 
     private func play(_ player: AVPlayer) {
+        // The ornament's song waits while a video plays.
+        SongPlayer.shared.hold(item.objectID, true)
         // Play sound even when the ringer switch is on silent.
         try? AVAudioSession.sharedInstance().setCategory(.playback)
         player.play()
+    }
+
+    private func pause() {
+        player?.pause()
+        SongPlayer.shared.hold(item.objectID, false)
     }
 }
 
