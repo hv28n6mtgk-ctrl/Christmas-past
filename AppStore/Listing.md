@@ -8,8 +8,8 @@ Copy each box into App Store Connect. Character counts are under Apple's limits 
 
 | Field | Value |
 |---|---|
-| Name | `Christmas Past` |
-| Subtitle | `Your family's photo tree` |
+| Name | `Christmas Past: Photo Tree` (plain "Christmas Past" is taken; the name under the icon on the phone is still "Christmas Past") |
+| Subtitle | `An ornament for every family` |
 | Primary category | **Photo & Video** |
 | Secondary category | **Lifestyle** |
 | Content rights | **Yes**, it shows third-party content (Apple Music songs and artwork, through Apple's MusicKit), and **yes**, you have the rights (MusicKit is Apple's licensed way to do it) |
@@ -79,10 +79,10 @@ Christmas Past works on iPhone and iPad. Everyone needs to be signed in to iClou
 
 ### Keywords (100 max, commas, no spaces)
 
-Words already in the name and subtitle (christmas, past, family, photo, tree) are searched automatically, so they're left out here.
+Words already in the name and subtitle (christmas, past, photo, tree, ornament, family) are searched automatically, so they're left out here.
 
 ```
-ornament,album,memories,holiday,xmas,gift,shared,video,slideshow,mom,grandma,keepsake,scrapbook,noel
+pictures,album,memories,holiday,xmas,gift,shared,video,slideshow,mom,grandma,keepsake,scrapbook,noel
 ```
 
 ### URLs

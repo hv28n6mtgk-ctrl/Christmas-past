@@ -37,14 +37,14 @@ If anything was unticked, tick it and **Save**.
 1. **appstoreconnect.apple.com** → **Apps** → **+** → **New App**.
 2. Fill in:
    - Platforms: **iOS**
-   - Name: `Christmas Past`
+   - Name: `Christmas Past: Photo Tree`
    - Primary language: **English (U.S.)**
    - Bundle ID: **com.ChristmasPast.app** (pick it from the list)
    - SKU: `christmaspast1` (only you see this)
    - User access: **Full Access**
 3. **Create.**
 
-If it says the name is taken, try `Christmas Past: Family Tree`. The name on the phone's home screen stays "Christmas Past" either way.
+(Plain "Christmas Past" is taken. The name under the icon on the phone stays "Christmas Past".)
 
 ## Part 4: Upload the app (20 to 40 min, mostly waiting)
 
