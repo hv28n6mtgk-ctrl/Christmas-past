@@ -11,11 +11,12 @@ struct TreeScreen: View {
     @State private var reveal = RevealState.lit
     @State private var showingAddOrnament = false
     @State private var showingSettings = false
+    @State private var showingInvite = false
 
     private var persistence: PersistenceController { .shared }
 
     private var permissions: TreePermissions {
-        tree.permissions(forUserID: session.userID, isOwner: !persistence.isInSharedStore(tree))
+        tree.permissions(forUserID: session.userID, isOwner: persistence.isOwner(of: tree))
     }
 
     var body: some View {
@@ -38,13 +39,19 @@ struct TreeScreen: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear(perform: setUpReveal)
+        .onAppear {
+            setUpReveal()
+            tidyMyMembership()
+        }
         .onChange(of: tree.uuid) { setUpReveal() }
         .sheet(isPresented: $showingAddOrnament) {
             AddOrnamentSheet(tree: tree)
         }
         .sheet(isPresented: $showingSettings, onDismiss: setUpReveal) {
-            TreeSettingsView(tree: tree, canEdit: permissions.canManageTree)
+            TreeSettingsView(tree: tree, permissions: permissions)
+        }
+        .sheet(isPresented: $showingInvite) {
+            InviteSheet(tree: tree)
         }
     }
 
@@ -65,8 +72,16 @@ struct TreeScreen: View {
             Spacer(minLength: 12)
             // Always laid out (hidden while dark) so the title doesn't jump when they appear.
             HStack(spacing: 10) {
-                if permissions.canManageTree && tree.canAddOrnament {
-                    CircleButton(systemImage: "plus", label: "Add an ornament") { showingAddOrnament = true }
+                if permissions.canManageTree {
+                    Menu {
+                        if tree.canAddOrnament {
+                            Button("Add an Ornament", systemImage: "plus.circle") { showingAddOrnament = true }
+                        }
+                        Button("Invite Family", systemImage: "person.badge.plus") { showingInvite = true }
+                    } label: {
+                        CircleButton.circle(systemImage: "plus")
+                    }
+                    .accessibilityLabel("Add an ornament or invite family")
                 }
                 CircleButton(systemImage: "slider.horizontal.3", label: "Tree settings") { showingSettings = true }
             }
@@ -110,6 +125,19 @@ struct TreeScreen: View {
         .frame(height: 64)
         .padding(.horizontal, 20)
         .padding(.bottom, 8)
+    }
+
+    // MARK: - Membership
+
+    /// Small repairs to this person's own rows: the owner's ID if it was missing when the tree was made,
+    /// and a second row if they joined on two phones at the same moment.
+    private func tidyMyMembership() {
+        guard let userID = session.userID else { return }
+        if permissions.isOwner, let owner = tree.owner, owner.userID == nil {
+            owner.userID = userID
+        }
+        tree.removeDuplicateMembers(for: userID)
+        persistence.save()
     }
 
     // MARK: - Reveal
@@ -215,15 +243,17 @@ private struct CircleButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(Theme.cream)
-                .frame(width: 44, height: 44)
-                .background(.white.opacity(0.08), in: Circle())
-                .overlay(Circle().stroke(.white.opacity(0.18), lineWidth: 1))
-        }
-        .accessibilityLabel(label)
+        Button(action: action) { Self.circle(systemImage: systemImage) }
+            .accessibilityLabel(label)
+    }
+
+    static func circle(systemImage: String) -> some View {
+        Image(systemName: systemImage)
+            .font(.system(size: 18, weight: .semibold))
+            .foregroundStyle(Theme.cream)
+            .frame(width: 44, height: 44)
+            .background(.white.opacity(0.08), in: Circle())
+            .overlay(Circle().stroke(.white.opacity(0.18), lineWidth: 1))
     }
 }
 

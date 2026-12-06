@@ -4,10 +4,13 @@ import UIKit
 
 /// A pretend tree for trying the app without iCloud (simulator, previews).
 /// Turn it on with the launch argument `-DemoTree 8` (Edit Scheme → Arguments; any count 1–20).
+/// Add `-DemoGuest 1` to arrive as someone who just opened an invite (Dad owns the tree; you pick your ornament).
 /// Nothing is saved: the demo lives in memory and disappears when the app quits.
 enum DemoData {
     static var ornamentCount: Int { UserDefaults.standard.integer(forKey: "DemoTree") }
     static var isEnabled: Bool { ornamentCount > 0 }
+    /// You're a family member who hasn't joined yet, instead of the owner.
+    static var isGuest: Bool { isEnabled && UserDefaults.standard.bool(forKey: "DemoGuest") }
 
     static let userID = "demo-you"
     /// Fixed, so "Turn on the lights" is remembered between demo launches. Replay it from Settings.
@@ -23,15 +26,47 @@ enum DemoData {
     ]
 
     static func seed(into persistence: PersistenceController, ornaments count: Int) {
-        let tree = Tree.create(named: "Our Christmas Tree", ownerID: userID, ownerName: "You", in: persistence)
+        let guest = isGuest
+        let tree = Tree.create(named: "Our Christmas Tree", ownerID: guest ? "demo-dad" : userID, ownerName: "Dad", in: persistence)
         tree.uuid = treeID
-        let me = tree.member(withUserID: userID)
-        for (i, family) in families.prefix(min(count, TreeRules.maxOrnaments)).enumerated() {
-            let ornament = tree.addOrnament(named: family.0, color: family.1, in: persistence)
-            if i == 2 { me?.ornament = ornament }
+        for family in families.prefix(min(count, TreeRules.maxOrnaments)) {
+            tree.addOrnament(named: family.0, color: family.1, in: persistence)
         }
+        seedMembers(in: tree, guest: guest, persistence: persistence)
         seedPhotos(in: tree, persistence: persistence)
         persistence.save()
+    }
+
+    // MARK: - Pretend family
+
+    /// The people from the Members mockup. As the owner you're on "Our family"; as a guest you haven't joined.
+    private static func seedMembers(in tree: Tree, guest: Bool, persistence: PersistenceController) {
+        let ornaments = tree.familyOrnaments
+        func ornament(_ index: Int) -> Ornament? { index < ornaments.count ? ornaments[index] : nil }
+        var minute = 0
+        func add(_ name: String, on place: Ornament?, role: MemberRole? = nil) {
+            minute += 1
+            let member = tree.join(userID: "demo-\(name.lowercased())", name: name, ornament: place, in: persistence)
+            member.joinedAt = Date().addingTimeInterval(TimeInterval(minute * 60))
+            if let role { member.memberRole = role }
+        }
+
+        if guest {
+            tree.owner?.ornament = tree.star
+        } else {
+            tree.owner?.ornament = ornament(2)
+        }
+        add("Mom", on: tree.star)
+        add("Sarah", on: ornament(1))
+        add("Mike", on: ornament(1))
+        add("Emma", on: ornament(0))
+        add("Grace", on: ornament(3))
+        add("Jake", on: ornament(4))
+        add("Grandma Jo", on: nil)
+        add("Uncle Pete", on: nil)
+        if !guest, let sarah = tree.member(withUserID: "demo-sarah") {
+            sarah.setCoOwner(true)
+        }
     }
 
     // MARK: - Pretend photos

@@ -1,4 +1,5 @@
 import CloudKit
+import CoreData
 import UIKit
 
 /// Plain UIKit delegates, needed only so iOS can hand us iCloud share invitations.
@@ -29,23 +30,67 @@ final class SceneDelegate: NSObject, UIWindowSceneDelegate {
     }
 }
 
+/// Accepts an invite link and keeps the app posted while the tree comes in from iCloud.
 enum InviteAcceptor {
-    /// Posted on the main thread after an invite is accepted. `object` is the tree's name, if known.
-    static let didAcceptInvite = Notification.Name("ChristmasPast.didAcceptInvite")
-
     static func accept(_ metadata: CKShare.Metadata) {
-        let persistence = PersistenceController.shared
-        guard let sharedStore = persistence.sharedStore else { return }
-        let treeName = metadata.share[CKShare.SystemFieldKey.title] as? String
-
-        persistence.container.acceptShareInvitations(from: [metadata], into: sharedStore) { _, error in
-            if let error {
-                print("Accepting invite failed: \(error)")
-                return
-            }
-            DispatchQueue.main.async {
-                NotificationCenter.default.post(name: didAcceptInvite, object: treeName)
-            }
+        Task { @MainActor in
+            await accept(metadata, session: .shared, persistence: .shared)
         }
+    }
+
+    @MainActor
+    private static func accept(_ metadata: CKShare.Metadata, session: AppSession, persistence: PersistenceController) async {
+        let invite = PendingInvite(
+            treeName: metadata.share[CKShare.SystemFieldKey.title] as? String,
+            rootRecordID: metadata.hierarchicalRootRecordID,
+            knownTreeIDs: Set(persistence.allTrees().compactMap(\.uuid))
+        )
+        session.problem = nil
+
+        // The owner tapped their own link: nothing to accept, just open the tree.
+        if metadata.participantRole == .owner {
+            session.pendingInvite = PendingInvite(
+                treeName: invite.treeName, rootRecordID: invite.rootRecordID,
+                knownTreeIDs: invite.knownTreeIDs, isAccepted: true
+            )
+            return
+        }
+
+        session.pendingInvite = invite
+        guard let sharedStore = persistence.sharedStore else {
+            fail(session)
+            return
+        }
+        do {
+            let accepted = try await persistence.container.acceptShareInvitations(from: [metadata], into: sharedStore)
+            if let name = (accepted.first ?? metadata).share.currentUserParticipant?.userIdentity.nameComponents.flatMap(firstName) {
+                session.suggestedName = name
+            }
+            session.pendingInvite?.isAccepted = true
+        } catch {
+            print("Accepting invite failed: \(error)")
+            fail(session)
+        }
+    }
+
+    @MainActor
+    private static func fail(_ session: AppSession) {
+        session.pendingInvite = nil
+        session.problem = Problem(
+            title: "Couldn't open the invite",
+            message: "Check that you're online and signed into iCloud, then tap the invite link again."
+        )
+    }
+
+    /// "Sarah" from "Sarah Miller", for "Sarah is on this one".
+    static func firstName(_ components: PersonNameComponents) -> String? {
+        let name = components.nickname ?? components.givenName ?? components.formatted(.name(style: .short))
+        return name.trimmingCharacters(in: .whitespaces).isEmpty ? nil : name
+    }
+}
+
+extension PersistenceController {
+    func allTrees() -> [Tree] {
+        (try? container.viewContext.fetch(NSFetchRequest<Tree>(entityName: "Tree"))) ?? []
     }
 }

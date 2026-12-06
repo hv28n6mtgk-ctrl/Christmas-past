@@ -36,7 +36,7 @@ struct OrnamentScreen: View {
     }
 
     private var permissions: TreePermissions? {
-        ornament.tree.map { $0.permissions(forUserID: session.userID, isOwner: !persistence.isInSharedStore($0)) }
+        ornament.tree.map { $0.permissions(forUserID: session.userID, isOwner: persistence.isOwner(of: $0)) }
     }
 
     private var canEdit: Bool { permissions?.canEdit(ornament) ?? false }

@@ -20,6 +20,9 @@ enum Theme {
     static let fieldBorder = Color(hex: 0xCDBFA8)
     static let navyButton = Color(hex: 0x1E2B40) // Save on the customize screen
     static let placeholder = Color(hex: 0xEADFCB)
+    static let rowDivider = Color(hex: 0xEFE6D8)
+    static let lookingAvatar = Color(hex: 0x7D6F5E) // "just looking" people
+    static let disabledText = Color(hex: 0x8C8174)
 
     static let treeDark = Color(hex: 0x1B5538)
     static let treeMid = Color(hex: 0x226549)
@@ -52,6 +55,18 @@ extension OrnamentColor {
         case .green: Color(hex: 0x2F7148)
         case .blue: Color(hex: 0x275E9C)
         case .purple: Color(hex: 0x66408F)
+        }
+    }
+
+    /// The initial circle beside a person on the Family members screen.
+    var avatarColor: Color {
+        switch self {
+        case .red: Color(hex: 0xC33B3B)
+        case .gold: Color(hex: 0xB07D12)
+        case .silver: Color(hex: 0x6F7883)
+        case .green: Color(hex: 0x3F8F5A)
+        case .blue: Color(hex: 0x2F6FB5)
+        case .purple: Color(hex: 0x7A4FA8)
         }
     }
 

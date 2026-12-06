@@ -3,7 +3,7 @@ import SwiftUI
 @main
 struct ChristmasPastApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var session = AppSession()
+    @State private var session = AppSession.shared
 
     private let persistence = PersistenceController.shared
 

@@ -1,14 +1,24 @@
+import CoreData
 import SwiftUI
 
-/// Tree settings: the parts that change how the tree looks, plus "Replay the lights".
-/// Family members, ornament order and leaving the tree come in a later step.
+/// Tree settings: name and look, family (invite, members), "Replay the lights", switching trees,
+/// and leaving (or, for the owner, deleting) the tree.
+/// Ornament order and renaming come in a later step.
 struct TreeSettingsView: View {
     @ObservedObject var tree: Tree
-    /// Owner and co-owners can change the tree. Everyone can replay their own reveal.
-    let canEdit: Bool
+    let permissions: TreePermissions
+    @Environment(AppSession.self) private var session
     @Environment(\.dismiss) private var dismiss
+    @FetchRequest(sortDescriptors: [SortDescriptor(\Tree.createdAt)]) private var trees: FetchedResults<Tree>
 
     @State private var name = ""
+    @State private var inviting = false
+    @State private var confirmingLeave = false
+    @State private var confirmingDelete = false
+    @State private var confirmingDeleteAgain = false
+
+    private var canEdit: Bool { permissions.canManageTree }
+    private var persistence: PersistenceController { .shared }
 
     var body: some View {
         NavigationStack {
@@ -32,6 +42,23 @@ struct TreeSettingsView: View {
                 }
                 .disabled(!canEdit)
 
+                Section("Family") {
+                    if canEdit {
+                        Button { inviting = true } label: {
+                            Label("Invite Family", systemImage: "person.badge.plus")
+                        }
+                    }
+                    NavigationLink {
+                        MembersView(tree: tree)
+                    } label: {
+                        LabeledContent {
+                            Text(verbatim: "\(tree.allMembers.count)")
+                        } label: {
+                            Label("Family Members", systemImage: "person.2")
+                        }
+                    }
+                }
+
                 Section {
                     Button("Replay the lights") {
                         if let treeID = tree.uuid {
@@ -41,6 +68,37 @@ struct TreeSettingsView: View {
                     }
                 } footer: {
                     Text("Shows the dark tree and the \u{201C}Turn on the lights\u{201D} button again, on this Apple ID.")
+                }
+
+                if trees.count > 1 {
+                    Section("Your trees") {
+                        ForEach(trees, id: \.objectID) { other in
+                            Button {
+                                session.currentTreeID = other.uuid
+                                dismiss()
+                            } label: {
+                                HStack {
+                                    Text(other.name ?? "Christmas Tree").foregroundStyle(.primary)
+                                    Spacer()
+                                    if other == tree {
+                                        Image(systemName: "checkmark").fontWeight(.semibold)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Section {
+                    if permissions.isOwner {
+                        Button("Delete Tree", role: .destructive) { confirmingDelete = true }
+                    } else {
+                        Button("Leave Tree", role: .destructive) { confirmingLeave = true }
+                    }
+                } footer: {
+                    if permissions.isOwner {
+                        Text("Deletes every ornament, photo and video, for the whole family.")
+                    }
                 }
             }
             .navigationTitle("Settings")
@@ -52,7 +110,36 @@ struct TreeSettingsView: View {
             }
             .onAppear { name = tree.name ?? "" }
             .onDisappear(perform: save)
+            .sheet(isPresented: $inviting) {
+                InviteSheet(tree: tree)
+            }
+            .confirmationDialog(
+                "Leave \(tree.name ?? "the tree")?",
+                isPresented: $confirmingLeave,
+                titleVisibility: .visible
+            ) {
+                Button("Leave Tree", role: .destructive) { remove(deleting: false) }
+            } message: {
+                Text("It will be removed from your iPhone. The photos stay on the tree for everyone else, and you can rejoin with the invite link.")
+            }
+            .confirmationDialog(
+                "Delete \(tree.name ?? "the tree")?",
+                isPresented: $confirmingDelete,
+                titleVisibility: .visible
+            ) {
+                Button("Delete Tree", role: .destructive) { confirmingDeleteAgain = true }
+            } message: {
+                Text("This deletes every ornament, photo and video for everyone in the family.")
+            }
+            .alert("Are you sure?", isPresented: $confirmingDeleteAgain) {
+                Button("Delete Everything", role: .destructive) { remove(deleting: true) }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("The tree and all its photos and videos will be gone from every phone. This can\u{2019}t be undone.")
+            }
         }
+        // Said outright so a cream sheet opened from in here (like "Change ornament") can't leave Settings light.
+        .preferredColorScheme(.dark)
     }
 
     private func binding<Value>(_ keyPath: ReferenceWritableKeyPath<Tree, Value>) -> Binding<Value> {
@@ -63,10 +150,20 @@ struct TreeSettingsView: View {
     }
 
     private func save() {
+        guard !tree.isDeleted, tree.managedObjectContext != nil else { return }
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         if canEdit, !trimmed.isEmpty, trimmed != tree.name {
             tree.name = trimmed
+            persistence.save()
+            Task { await persistence.updateShareTitle(for: tree) }
+        } else {
+            persistence.save()
         }
-        PersistenceController.shared.save()
+    }
+
+    private func remove(deleting: Bool) {
+        let tree = tree
+        dismiss()
+        session.remove(tree, deleting: deleting)
     }
 }

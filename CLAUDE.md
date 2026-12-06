@@ -12,13 +12,14 @@ An iPhone app: a shared family Christmas tree where each family has an ornament 
 - Xcode project created (`ChristmasPast.xcodeproj`): data model, iCloud sync stack, unit tests. One-time manual setup in `SETUP.md`.
 - Tree screen built (`Views/Tree/`): drawn tree, twinkling lights, snow, star, ornaments laid out for 1–20, "Turn on the lights" reveal, add-ornament sheet, tree look settings
 - Ornament screen built (`Views/Ornament/`): colored header, family message card, gallery by Christmas year, add photos/videos (full-quality photos, 1080p HEVC video, 2-min cap), full-screen viewer (zoom, video, Save to Photos), caption / year / cover / delete, customize (color, name, cover). Demo tree has drawn pretend photos.
-- Next: iCloud sharing and invites, then songs (MusicKit) and "Play Through the Years"
+- Sharing built (`Model/Sharing.swift`, `Model/Family.swift`, `Views/Family/`): one invite link per tree (Invite sheet with QR code), join screen ("Which one is you?"), family members screen (co-owner, change ornament, view-only, remove), leave / delete tree, welcome + create-tree screens. Real sharing still needs a test on two phones with two Apple IDs.
+- Next: songs (MusicKit) and "Play Through the Years"; ornament rename / reorder / delete in Settings
 
 ## Building
 - Xcode 27 is at `/Applications/Xcode.app`. If `xcode-select -p` still shows CommandLineTools, prefix commands with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
 - Test: `xcodebuild -project ChristmasPast.xcodeproj -scheme ChristmasPast -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO test`
 - Unsigned builds have no iCloud permission, and CloudKit stops the app if touched without it. Tests skip iCloud (`PersistenceController.isRunningTests`).
-- Simulator without iCloud: build with `CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=` (keeps the entitlements), and turn on the in-memory demo tree with `xcrun simctl spawn <udid> defaults write com.ChristmasPast.app DemoTree -int 8` (1–20; `defaults delete` to turn off). In Xcode: the `-DemoTree 8` scheme argument.
+- Simulator without iCloud: build with `CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=` (keeps the entitlements), and turn on the in-memory demo tree with `xcrun simctl spawn <udid> defaults write com.ChristmasPast.app DemoTree -int 8` (1–20; `defaults delete` to turn off). In Xcode: the `-DemoTree 8` scheme argument. To see the demo as an invited family member (join screen first), also set `DemoGuest -bool YES` (scheme: `-DemoGuest 1`).
 - Terminal git can't push (no GitHub login in the shell). Commit here, and the user pushes from GitHub Desktop.
 - Target: submit to the App Store **Mon Dec 14**; Mom opens it Dec 25
 

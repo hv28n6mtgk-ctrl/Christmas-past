@@ -110,7 +110,7 @@ final class PersistenceController {
         }
     }
 
-    // MARK: - Stores and sharing
+    // MARK: - Stores
 
     /// Creates a new object in the same store as `parent`, so a participant's new photo
     /// goes into the shared tree instead of their own private store.
@@ -128,21 +128,5 @@ final class PersistenceController {
         object.objectID.persistentStore == sharedStore
     }
 
-    /// The iCloud share for a tree, if it has been shared yet.
-    func existingShare(for tree: Tree) -> CKShare? {
-        (try? container.fetchShares(matching: [tree.objectID]))?[tree.objectID]
-    }
-
-    /// Shares the tree (or returns its existing share) so the owner can send the invite link.
-    /// Anyone with the link can join and edit; the app itself enforces who can edit what.
-    func share(_ tree: Tree) async throws -> CKShare {
-        if let share = existingShare(for: tree) {
-            return share
-        }
-        let (_, share, _) = try await container.share([tree], to: nil)
-        share[CKShare.SystemFieldKey.title] = tree.name
-        share.publicPermission = .readWrite
-        guard let store = tree.objectID.persistentStore else { return share }
-        return try await container.persistUpdatedShare(share, in: store)
-    }
+    // Inviting, leaving and removing people: see Sharing.swift.
 }
