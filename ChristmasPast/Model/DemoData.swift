@@ -114,6 +114,8 @@ enum DemoData {
             ornaments[1].familyMessage = "Merry Christmas, Mom! Thank you for making every Christmas feel like home. We love you."
             ornaments[1].messageSignature = "Sarah, Mike & the kids"
         }
+        tree.star?.familyMessage = "Every Christmas with all of you is our favorite gift. Here's to many more."
+        tree.star?.messageSignature = "Love, Mom & Dad"
         var count = 0
         for (index, years) in photoYears.sorted(by: { $0.key < $1.key }) {
             let ornament = index == -1 ? tree.star : (index < ornaments.count ? ornaments[index] : nil)

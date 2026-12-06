@@ -85,7 +85,7 @@ struct JoinView: View {
             .background(
                 UnevenRoundedRectangle(topLeadingRadius: 24, topTrailingRadius: 24)
                     .fill(Theme.page)
-                    .ignoresSafeArea(edges: .bottom)
+                    .ignoresSafeArea(edges: [.bottom, .horizontal])
             )
         }
         .background(Theme.night.ignoresSafeArea())

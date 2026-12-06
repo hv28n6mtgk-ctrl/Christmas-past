@@ -90,8 +90,8 @@ struct YearsSlideshow: View {
 
             LinearGradient(colors: [.clear, .black.opacity(0.65)], startPoint: .top, endPoint: .bottom)
                 .frame(height: 260)
-                .frame(maxWidth: .infinity)
-                .ignoresSafeArea(edges: .bottom)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .ignoresSafeArea()
                 .allowsHitTesting(false)
 
             caption
