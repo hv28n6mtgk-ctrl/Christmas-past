@@ -37,7 +37,7 @@ A family shares one Christmas tree. Each family member has their own ornament fu
 - **New-photo notifications** ("Sarah added 5 photos"): yes, in the **1.1 update right after Christmas**
 - **Photos:** kept at **full quality** (so Mom can print). **Videos:** compressed to 1080p (built into iOS, easy, still looks great on a phone, about 4× smaller than 4K).
 - **Ornament order:** the owner can drag ornaments to rearrange them on the tree
-- **App icon:** option **C, the tree**
+- **App icon:** option **C, the tree**, with ornaments (built Dec 6: 1 on top, 3 in the middle, 4 at the bottom; source in `design/AppIcon.svg`)
 - **Reveal:** no welcome note and no music during the reveal. Everyone sees it once, the first time they open the tree.
 - **Support email:** christmas-past-support@proton.me (website, App Store listing, and the in-app "Report a problem" button)
 - **Website is live** (repo is public, GitHub Pages from `main` / `docs`):
