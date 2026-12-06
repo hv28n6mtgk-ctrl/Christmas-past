@@ -3,7 +3,7 @@
 An iPhone app: a shared family Christmas tree where each family has an ornament full of photos and videos. It's a Christmas gift for the user's mom and will also be published publicly on the App Store.
 
 - **Plan (source of truth):** `PLAN.md`. Read it before doing anything. Every decision so far is in it.
-- **Website:** `docs/` (GitHub Pages: home, `privacy/`, `support/`). The support email is still a `[support email]` placeholder until the user sends it.
+- **Website:** `docs/` (GitHub Pages: home, `privacy/`, `support/`). Support email: christmas-past-support@proton.me
 - **Mockup:** `mockup/`, viewable at https://claude.ai/artifact/6SipDLcaVDpxMy3VcKFGME
 - **History:** `notes/brainstorm.md`, `notes/names.md`
 

@@ -40,7 +40,7 @@ A family shares one Christmas tree. Each family member has their own ornament fu
 - **Ornament order:** the owner can drag ornaments to rearrange them on the tree
 - **App icon:** option **C, the tree**
 - **Reveal:** no welcome note and no music during the reveal. Everyone sees it once, the first time they open the tree.
-- **Support email:** you'll create it and send it over
+- **Support email:** christmas-past-support@proton.me (website, App Store listing, and the in-app "Report a problem" button)
 - **No accounts:** joining uses the Apple ID already on the phone. No sign-up, no passwords.
 - **Spouses with different Apple IDs:** both tap the same ornament. An ornament can have several people; everyone on it can add and delete anything in it.
 - **Tree is created on Dad's phone** so it uses **Dad's iCloud storage**. Dad is the owner.
@@ -50,7 +50,6 @@ A family shares one Christmas tree. Each family member has their own ornament fu
 ## ❓ Still to check
 
 1. **Name check:** search "Christmas Past" in the App Store app
-2. **Support email:** send it over once it's made
 3. **Website:** privacy policy and support pages are written (in `docs/`). Turn on GitHub Pages; the repo has to be public on a free GitHub plan.
 4. **Dad's phone:** needs iOS 17+, signed into iCloud. 10 minutes with his phone to create the tree and make you co-owner.
 
