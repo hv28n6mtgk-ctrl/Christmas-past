@@ -16,7 +16,16 @@ final class PersistenceController {
     /// iCloud entitlement, and CloudKit stops the app if it's touched without one.
     static let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
 
-    static let shared = PersistenceController(inMemory: isRunningTests)
+    static let shared: PersistenceController = {
+        #if DEBUG
+        if !isRunningTests && DemoData.isEnabled {
+            let demo = PersistenceController(inMemory: true)
+            DemoData.seed(into: demo, ornaments: DemoData.ornamentCount)
+            return demo
+        }
+        #endif
+        return PersistenceController(inMemory: isRunningTests)
+    }()
 
     let container: NSPersistentCloudKitContainer
     private(set) var privateStore: NSPersistentStore?

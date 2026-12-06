@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct ChristmasPastApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @State private var session = AppSession()
 
     private let persistence = PersistenceController.shared
 
@@ -13,6 +14,7 @@ struct ChristmasPastApp: App {
             } else {
                 RootView()
                     .environment(\.managedObjectContext, persistence.container.viewContext)
+                    .environment(session)
             }
         }
     }

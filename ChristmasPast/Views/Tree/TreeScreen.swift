@@ -1,0 +1,240 @@
+import CoreData
+import SwiftUI
+
+/// The home screen: the family's tree against the night sky.
+/// The first time someone opens a tree it starts dark, with a "Turn on the lights" button.
+struct TreeScreen: View {
+    @ObservedObject var tree: Tree
+    @Environment(AppSession.self) private var session
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @State private var reveal = RevealState.lit
+    @State private var showingAddOrnament = false
+    @State private var showingSettings = false
+
+    private var persistence: PersistenceController { .shared }
+
+    private var permissions: TreePermissions {
+        tree.permissions(forUserID: session.userID, isOwner: !persistence.isInSharedStore(tree))
+    }
+
+    var body: some View {
+        ZStack {
+            Theme.night.ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                header
+                TreeScene(
+                    tree: tree,
+                    myOrnament: permissions.me?.ornament,
+                    reveal: reveal,
+                    reduceMotion: reduceMotion
+                )
+                footer
+            }
+
+            if tree.snowOn {
+                SnowfallView(reduceMotion: reduceMotion).ignoresSafeArea()
+            }
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .onAppear(perform: setUpReveal)
+        .onChange(of: tree.uuid) { setUpReveal() }
+        .sheet(isPresented: $showingAddOrnament) {
+            AddOrnamentSheet(tree: tree)
+        }
+        .sheet(isPresented: $showingSettings, onDismiss: setUpReveal) {
+            TreeSettingsView(tree: tree, canEdit: permissions.canManageTree)
+        }
+    }
+
+    // MARK: - Header
+
+    private var header: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(tree.name ?? "Our Christmas Tree")
+                    .font(.system(size: 27, weight: .semibold, design: .serif))
+                    .foregroundStyle(Theme.cream)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text(ornamentCountText)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.mist)
+            }
+            Spacer(minLength: 12)
+            // Always laid out (hidden while dark) so the title doesn't jump when they appear.
+            HStack(spacing: 10) {
+                if permissions.canManageTree && tree.canAddOrnament {
+                    CircleButton(systemImage: "plus", label: "Add an ornament") { showingAddOrnament = true }
+                }
+                CircleButton(systemImage: "slider.horizontal.3", label: "Tree settings") { showingSettings = true }
+            }
+            .opacity(reveal.tagsShown ? 1 : 0)
+            .disabled(!reveal.tagsShown)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+    }
+
+    private var ornamentCountText: String {
+        let count = tree.familyOrnaments.count
+        return count == 1 ? "1 ornament" : "\(count) ornaments"
+    }
+
+    // MARK: - Footer
+
+    private var footer: some View {
+        ZStack {
+            if reveal.isDark {
+                Button(action: turnOnLights) {
+                    Label("Turn on the lights", systemImage: "power")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Theme.ink)
+                        .padding(.horizontal, 28)
+                        .frame(height: 52)
+                        .background(Theme.starGold, in: Capsule())
+                        .shadow(color: Theme.starGold.opacity(0.45), radius: 12)
+                }
+                .transition(.opacity)
+            } else {
+                Text(tree.familyOrnaments.isEmpty && permissions.canManageTree
+                     ? "Tap + to add an ornament for each family"
+                     : "Tap an ornament or the star to open it")
+                    .font(.system(size: 14))
+                    .foregroundStyle(Theme.mist)
+                    .multilineTextAlignment(.center)
+                    .opacity(reveal.hintShown ? 1 : 0)
+            }
+        }
+        .frame(height: 64)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 8)
+    }
+
+    // MARK: - Reveal
+
+    private func setUpReveal() {
+        guard let treeID = tree.uuid, !RevealStore.hasTurnedOnLights(treeID: treeID) else {
+            reveal = .lit
+            return
+        }
+        reveal = .dark
+    }
+
+    private func turnOnLights() {
+        if let treeID = tree.uuid {
+            RevealStore.markLightsOn(treeID: treeID)
+        }
+        if reduceMotion {
+            withAnimation(.easeInOut(duration: 0.4)) { reveal = .lit }
+            return
+        }
+        // Timing from the approved mockup: bulbs pop on bottom to top, then the ornaments brighten,
+        // the name tags appear, the star lights last, and the hint fades in.
+        reveal.litAt = Date()
+        withAnimation(.easeInOut(duration: 1).delay(0.3)) { reveal.garlandBright = true }
+        withAnimation(.easeInOut(duration: 1).delay(1.3)) { reveal.ornamentsBright = true }
+        withAnimation(.easeOut(duration: 0.8).delay(2.1)) { reveal.tagsShown = true }
+        withAnimation(.easeInOut(duration: 0.8).delay(2.6)) { reveal.starLit = true }
+        withAnimation(.easeIn(duration: 0.8).delay(3.2)) { reveal.hintShown = true }
+    }
+}
+
+/// Which parts of the tree are lit. Each part switches on at its own moment during the reveal.
+struct RevealState: Equatable {
+    var litAt: Date?
+    var garlandBright: Bool
+    var ornamentsBright: Bool
+    var tagsShown: Bool
+    var starLit: Bool
+    var hintShown: Bool
+
+    var isDark: Bool { litAt == nil }
+
+    static let dark = RevealState(litAt: nil, garlandBright: false, ornamentsBright: false, tagsShown: false, starLit: false, hintShown: false)
+    static let lit = RevealState(litAt: .distantPast, garlandBright: true, ornamentsBright: true, tagsShown: true, starLit: true, hintShown: true)
+}
+
+/// The drawing itself, scaled from the 390×640 design to fit the space it's given.
+private struct TreeScene: View {
+    @ObservedObject var tree: Tree
+    let myOrnament: Ornament?
+    let reveal: RevealState
+    let reduceMotion: Bool
+
+    var body: some View {
+        GeometryReader { geometry in
+            let design = TreeGeometry.size
+            let s = min(geometry.size.width / design.width, geometry.size.height / design.height)
+            let ornaments = tree.familyOrnaments
+            let layout = OrnamentLayout(count: ornaments.count)
+
+            ZStack(alignment: .topLeading) {
+                TreeArtView(style: tree.treeStyle)
+                GarlandShape()
+                    .stroke(Theme.garland, style: StrokeStyle(lineWidth: 3 * s, lineCap: .round, dash: [0.5 * s, 7 * s]))
+                    .opacity(reveal.garlandBright ? 0.9 : 0.3)
+                TreeLightsView(style: tree.lightsStyle, litAt: reveal.litAt, reduceMotion: reduceMotion)
+
+                ForEach(Array(zip(ornaments, layout.slots)), id: \.0.objectID) { ornament, slot in
+                    NavigationLink(value: ornament) {
+                        OrnamentBauble(
+                            name: ornament == myOrnament ? "You" : (ornament.name ?? ""),
+                            color: ornament.ornamentColor,
+                            coverThumbnail: ornament.coverItem?.thumbnail,
+                            size: layout.baubleSize * s,
+                            tagFontSize: layout.tagFontSize * s,
+                            maxTagWidth: slot.maxTagWidth * s,
+                            isMine: ornament == myOrnament,
+                            isBright: reveal.ornamentsBright,
+                            showsTag: reveal.tagsShown
+                        )
+                    }
+                    .buttonStyle(PressableStyle())
+                    .position(x: slot.center.x * s, y: slot.center.y * s)
+                    .accessibilityLabel(ornament == myOrnament ? "Open your ornament" : "Open \(ornament.name ?? "this") ornament")
+                }
+
+                if let star = tree.star {
+                    NavigationLink(value: star) {
+                        TreeStarView(isLit: reveal.starLit, size: TreeGeometry.starSize * s)
+                    }
+                    .buttonStyle(PressableStyle())
+                    .position(x: TreeGeometry.starCenter.x * s, y: TreeGeometry.starCenter.y * s)
+                    .accessibilityLabel("Open the star")
+                }
+            }
+            .frame(width: design.width * s, height: design.height * s)
+            .disabled(reveal.isDark)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+}
+
+private struct CircleButton: View {
+    let systemImage: String
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(Theme.cream)
+                .frame(width: 44, height: 44)
+                .background(.white.opacity(0.08), in: Circle())
+                .overlay(Circle().stroke(.white.opacity(0.18), lineWidth: 1))
+        }
+        .accessibilityLabel(label)
+    }
+}
+
+/// A gentle squeeze when an ornament or the star is tapped.
+private struct PressableStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.92 : 1)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+    }
+}

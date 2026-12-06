@@ -32,7 +32,8 @@ extension OrnamentColor {
         }
     }
 
-    var gradient: RadialGradient {
+    /// Lit from the top-left, like the mockup's `radial-gradient(circle at 35% 30%, …)`.
+    func gradient(diameter: CGFloat) -> RadialGradient {
         RadialGradient(
             stops: [
                 .init(color: gradientColors[0], location: 0),
@@ -41,7 +42,7 @@ extension OrnamentColor {
             ],
             center: UnitPoint(x: 0.35, y: 0.3),
             startRadius: 0,
-            endRadius: 40
+            endRadius: diameter * 0.955  // distance to the farthest corner, as CSS does
         )
     }
 }
