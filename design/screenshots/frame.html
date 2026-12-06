@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "NY"; src: url("file:///System/Library/Fonts/NewYork.ttf"); font-weight: 100 900; }
+  @font-face { font-family: "SF"; src: url("file:///System/Library/Fonts/SFNS.ttf"); font-weight: 100 900; }
+  html, body { margin: 0; padding: 0; overflow: hidden; }
+  body {
+    width: 100vw; height: 100vh;
+    background:
+      radial-gradient(ellipse 80% 45% at 50% 8%, rgba(255, 217, 138, 0.16), rgba(255, 217, 138, 0) 70%),
+      linear-gradient(180deg, #13223A 0%, #0F1B2D 55%, #0B1424 100%);
+    position: relative;
+  }
+  #snow { position: absolute; inset: 0; }
+  .dot { position: absolute; border-radius: 50%; background: #fff; }
+  #caption { position: absolute; left: 0; right: 0; text-align: center; color: #F5ECDD; }
+  #title { font-family: "NY", serif; font-weight: 600; letter-spacing: -0.01em; line-height: 1.08; text-wrap: balance; }
+  #sub { font-family: "SF", sans-serif; font-weight: 400; color: #AFC0D6; margin-top: 0.5em; line-height: 1.25; }
+  #shot {
+    position: absolute; display: block;
+    box-shadow: 0 0 0 var(--bezel) #263652, 0 30px 90px rgba(0,0,0,0.55), 0 0 140px rgba(255, 217, 138, 0.10);
+  }
+</style>
+</head>
+<body>
+<div id="snow"></div>
+<div id="caption"><div id="title"></div><div id="sub"></div></div>
+<img id="shot">
+<script>
+  const q = new URLSearchParams(location.search);
+  const W = innerWidth, H = innerHeight;
+  const landscape = W > H;
+  const shot = document.getElementById("shot");
+  document.getElementById("title").textContent = q.get("title");
+  document.getElementById("sub").textContent = q.get("sub");
+
+  // Sizes scale with the short side so every device looks alike.
+  const S = Math.min(W, H);
+  const title = document.getElementById("title"), sub = document.getElementById("sub"), cap = document.getElementById("caption");
+  title.style.fontSize = (S * (landscape ? 0.058 : 0.082)) + "px";
+  sub.style.fontSize = (S * (landscape ? 0.026 : 0.037)) + "px";
+  cap.style.top = (S * (landscape ? 0.045 : 0.085)) + "px";
+  cap.style.padding = "0 " + (S * 0.06) + "px";
+
+  // Light snow, the same every time.
+  let seed = 7;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const snow = document.getElementById("snow");
+  for (let i = 0; i < 70; i++) {
+    const d = document.createElement("div");
+    d.className = "dot";
+    const r = S * (0.002 + rand() * 0.004);
+    d.style.width = d.style.height = (2 * r) + "px";
+    d.style.left = (rand() * W) + "px";
+    d.style.top = (rand() * H) + "px";
+    d.style.opacity = 0.15 + rand() * 0.45;
+    snow.appendChild(d);
+  }
+
+  shot.onload = () => {
+    // Reserve room for a two-line title (one in landscape) so every phone in a set sits at the same size;
+    // a shorter title is centered in that room.
+    const lineH = parseFloat(title.style.fontSize) * 1.08;
+    const lines = Math.round(title.getBoundingClientRect().height / lineH);
+    const extra = Math.max(0, (landscape ? 1 : 2) - lines) * lineH;
+    const capTop = parseFloat(cap.style.top);
+    cap.style.top = (capTop + extra / 2) + "px";
+    const capBottom = capTop + cap.getBoundingClientRect().height + extra;
+    const gap = S * (landscape ? 0.04 : 0.06);
+    const bottom = S * (landscape ? 0.045 : 0.06);
+    const aspect = shot.naturalWidth / shot.naturalHeight;
+    let h = H - capBottom - gap - bottom;
+    let w = h * aspect;
+    const maxW = W * (landscape ? 0.86 : 0.84);
+    if (w > maxW) { w = maxW; h = w / aspect; }
+    shot.style.width = w + "px";
+    shot.style.height = h + "px";
+    shot.style.left = ((W - w) / 2) + "px";
+    shot.style.top = (capBottom + gap) + "px";
+    const radius = Math.min(w, h) * (q.get("radius") ? parseFloat(q.get("radius")) : 0.075);
+    shot.style.borderRadius = radius + "px";
+    document.documentElement.style.setProperty("--bezel", (S * 0.006) + "px");
+    document.title = "ready";
+  };
+  shot.src = q.get("img");
+</script>
+</body>
+</html>

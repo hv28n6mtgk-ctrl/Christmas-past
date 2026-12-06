@@ -17,13 +17,16 @@ An iPhone app: a shared family Christmas tree where each family has an ornament 
 - Ornament management built (`Views/Tree/OrnamentsSettingsView.swift`, `OrnamentEditorSheet.swift`): Settings → Ornaments, drag to reorder, tap to rename / recolor / delete (asks first; people on it become "just looking")
 - App icon done (Dec 6, v2): zoomed in on the tree, two tiers with scalloped bough edges, garland, red/gold/blue ornaments above and purple/silver below. Source `design/AppIcon.svg`; `design/flatten-icon.swift` has the steps to remake the PNG.
 - iPad and iPhone Duo support done: universal app (iPad every orientation and resizable windows, iPhone portrait). Gallery and cover picker add columns on wide screens (`PhotoGrid`); top bars keep clear of iPad window buttons (`clearOfWindowControls`, `readWindowControlsWidth` in `Views/Theme.swift`) and the Duo's side status bar. Simulators: iPad Pro 13-inch, iPhone Duo.
-- Next: test on real phones (two-phone sharing, Apple Music), then App Store prep (needs 13-inch iPad screenshots too)
+- Privacy manifest added (`ChristmasPast/App/PrivacyInfo.xcprivacy`)
+- App Store prep done (Dec 6): `AppStore/Listing.md` (every field to paste: subtitle, description, keywords, App Privacy = Data Not Collected, age rating, review notes), `AppStore/Walkthrough.md` (the user's step-by-step: CloudKit schema → Production, App ID check, New App, Archive + upload, TestFlight two-phone test, listing, submit), `AppStore/Screenshots/` (iPhone 6.9" and 6.3", iPad 13", Duo outer/inner; all exact sizes, no alpha). Remake them with `design/screenshots/make.sh` (instructions at its top).
+- Next: the user follows `AppStore/Walkthrough.md`. The TestFlight step is the first real two-phone sharing and Apple Music test
 
 ## Building
 - Xcode 27 is at `/Applications/Xcode.app`. If `xcode-select -p` still shows CommandLineTools, prefix commands with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
 - Test: `xcodebuild -project ChristmasPast.xcodeproj -scheme ChristmasPast -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO test`
 - Unsigned builds have no iCloud permission, and CloudKit stops the app if touched without it. Tests skip iCloud (`PersistenceController.isRunningTests`).
 - Simulator without iCloud: build with `CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=` (keeps the entitlements), and turn on the in-memory demo tree with `xcrun simctl spawn <udid> defaults write com.ChristmasPast.app DemoTree -int 8` (1–20; `defaults delete` to turn off). In Xcode: the `-DemoTree 8` scheme argument. To see the demo as an invited family member (join screen first), also set `DemoGuest -bool YES` (scheme: `-DemoGuest 1`).
+- Screenshots: iPhone 17 Pro Max simulator (6.9") exists for these. Clean status bar: `xcrun simctl status_bar <udid> override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100` (`clear` to undo). The Duo needs `--display=1 --mask=ignored` (outer; without the mask the camera hole shows) or `--display=3` (inner) on `simctl io <udid> screenshot`. On the iPad Pro 13" simulator, `simctl launch` doesn't bring the app forward; tap its icon.
 - Terminal git can push: `gh` is logged in and set up as git's credential helper (Dec 6). If `gh` isn't found, add `/opt/homebrew/bin` to PATH.
 - Target: submit to the App Store **Mon Dec 14**; Mom opens it Dec 25
 
