@@ -38,7 +38,7 @@ Why that's the right answer: Apple counts data as "collected" only if it leaves 
 ### Promotional text (170 max, can be changed any time without review)
 
 ```
-Make Mom a tree full of memories. Every family fills an ornament with photos, videos, a song and a message, then you turn on the lights together on Christmas morning.
+Fill a Christmas tree with your family's memories. Every family gets an ornament of photos, videos, a song and a message. Then turn on the lights together.
 ```
 
 ### Description (4,000 max)
