@@ -20,7 +20,7 @@ The app stores trees in iCloud. Apple keeps two copies of the iCloud setup: **De
 5. **Make one invite link.** Press **▶** again. In the app, create a tree, then tap **+ → Invite Family** and wait for the link and QR code. (iCloud only adds the sharing piece, `cloudkit.share`, to the layout after a real link is made. Skip this and the App Store version can't make invite links.)
 6. Go to **icloud.developer.apple.com** → **CloudKit Database** → pick the container **iCloud.com.ChristmasPast.app** at the top.
 7. Make sure it says **Development**. Under **Schema → Record Types** you should see `CD_Tree`, `CD_Ornament`, `CD_Member`, `CD_MediaItem`, `CD_MediaFile` **and `cloudkit.share`**. If any are missing, tell Claude.
-8. Click **Deploy Schema Changes…** (bottom of the left sidebar), check the list, and click **Deploy**.
+8. Click **Deploy Schema Changes…** (bottom of the left sidebar), check the list, and click **Deploy**. Then switch to **Production** → Record Types and check `cloudkit.share` made it. If Deploy says there's nothing to deploy but `cloudkit.share` is missing from Production: **Reset Environment…** (Development only; Production isn't touched), redo step 5, then deploy again.
 
 Done. You only do this again if a future update changes what the app saves.
 
