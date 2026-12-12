@@ -71,8 +71,7 @@ struct RootView: View {
     /// The tree from the invite link being opened, once it has arrived from iCloud.
     private var invitedTree: Tree? {
         guard let invite = session.pendingInvite else { return nil }
-        if let rootID = invite.rootRecordID,
-           let match = trees.first(where: { persistence.container.recordID(for: $0.objectID) == rootID }) {
+        if let match = trees.first(where: { invite.matches(persistence.container.recordID(for: $0.objectID)) }) {
             return match
         }
         // Fallback: a shared tree that wasn't here before the invite.

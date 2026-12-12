@@ -1,6 +1,7 @@
 import CloudKit
 import CoreData
 import UIKit
+import os
 
 /// Plain UIKit delegates, needed only so iOS can hand us iCloud share invitations.
 /// When someone taps a Christmas Past invite link, iOS calls the scene delegate with the share's metadata.
@@ -32,6 +33,8 @@ final class SceneDelegate: NSObject, UIWindowSceneDelegate {
 
 /// Accepts an invite link and keeps the app posted while the tree comes in from iCloud.
 enum InviteAcceptor {
+    private static let log = Logger(subsystem: "com.ChristmasPast.app", category: "invite")
+
     static func accept(_ metadata: CKShare.Metadata) {
         Task { @MainActor in
             await accept(metadata, session: .shared, persistence: .shared)
@@ -43,20 +46,22 @@ enum InviteAcceptor {
         let invite = PendingInvite(
             treeName: metadata.share[CKShare.SystemFieldKey.title] as? String,
             rootRecordID: metadata.hierarchicalRootRecordID,
+            zoneName: metadata.share.recordID.recordName == CKRecordNameZoneWideShare
+                ? metadata.share.recordID.zoneID.zoneName : nil,
             knownTreeIDs: Set(persistence.allTrees().compactMap(\.uuid))
         )
         session.problem = nil
 
-        // The owner tapped their own link: nothing to accept, just open the tree.
-        if metadata.participantRole == .owner {
-            session.pendingInvite = PendingInvite(
-                treeName: invite.treeName, rootRecordID: invite.rootRecordID,
-                knownTreeIDs: invite.knownTreeIDs, isAccepted: true
-            )
+        // The owner tapped their own link, or someone who's already in tapped it again:
+        // nothing to accept, just open the tree.
+        let isHere = persistence.allTrees().contains { invite.matches(persistence.container.recordID(for: $0.objectID)) }
+        log.notice("Invite opened, tree already here: \(isHere)")
+        session.pendingInvite = invite
+        if metadata.participantRole == .owner || (isHere && metadata.participantStatus == .accepted) {
+            session.pendingInvite?.isAccepted = true
             return
         }
 
-        session.pendingInvite = invite
         guard let sharedStore = persistence.sharedStore else {
             fail(session)
             return
@@ -68,7 +73,7 @@ enum InviteAcceptor {
             }
             session.pendingInvite?.isAccepted = true
         } catch {
-            print("Accepting invite failed: \(error)")
+            log.error("Accepting invite failed: \(error)")
             fail(session)
         }
     }

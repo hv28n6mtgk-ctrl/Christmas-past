@@ -1,5 +1,6 @@
 import CloudKit
 import CoreData
+import os
 
 /// Owns the Core Data stack and its iCloud sync.
 ///
@@ -11,6 +12,7 @@ import CoreData
 /// When adding objects to a tree, use `insert(_:alongside:)` so they land in the right store.
 final class PersistenceController {
     static let containerIdentifier = "iCloud.com.ChristmasPast.app"
+    private static let log = Logger(subsystem: "com.ChristmasPast.app", category: "storage")
 
     /// Unit tests run inside the app. They must stay off iCloud: test builds aren't signed with the
     /// iCloud entitlement, and CloudKit stops the app if it's touched without one.
@@ -99,15 +101,36 @@ final class PersistenceController {
 
     // MARK: - Saving
 
-    func save(_ context: NSManagedObjectContext? = nil) {
-        let context = context ?? container.viewContext
-        guard context.hasChanges else { return }
-        do {
-            try context.save()
-        } catch {
-            print("Save failed: \(error)")
-            context.rollback()
+    private var isSaving = false
+    private var saveAgain = false
+
+    /// Saves the screens' changes. Call it on the main thread.
+    /// Returns false if the changes couldn't be saved and were undone.
+    ///
+    /// Saving redraws the screens, and a screen that appears right then may save something too. Core Data
+    /// refuses a save inside a save, and undoing at that point would throw away the changes being saved
+    /// (that's how a join could vanish). So a second save waits for the first to finish.
+    @discardableResult
+    func save() -> Bool {
+        let context = container.viewContext
+        guard !isSaving else {
+            saveAgain = true
+            return true
         }
+        isSaving = true
+        defer { isSaving = false }
+        repeat {
+            saveAgain = false
+            guard context.hasChanges else { return true }
+            do {
+                try context.save()
+            } catch {
+                Self.log.error("Save failed: \(error)")
+                context.rollback()
+                return false
+            }
+        } while saveAgain
+        return true
     }
 
     // MARK: - Stores

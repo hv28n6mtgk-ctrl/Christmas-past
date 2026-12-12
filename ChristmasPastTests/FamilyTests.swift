@@ -27,6 +27,31 @@ struct FamilyTests {
         #expect(!permissions.canManageTree)
     }
 
+    /// Joining makes the tree screen appear while the join is still being saved, and that screen saves too.
+    /// That second save used to fail and undo the join, so people landed back on "Which one is you?".
+    @Test func savingDuringASaveKeepsTheJoin() {
+        let (persistence, tree, sarahs, _) = makeTree()
+        persistence.save()
+        let context = persistence.container.viewContext
+        var overlapped = 0
+        let observer = NotificationCenter.default.addObserver(
+            forName: .NSManagedObjectContextWillSave, object: context, queue: nil
+        ) { _ in
+            guard overlapped == 0 else { return }
+            overlapped += 1
+            persistence.save()
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+
+        tree.join(userID: "sarah", name: "Sarah", ornament: sarahs, in: persistence)
+        let saved = persistence.save()
+
+        #expect(overlapped == 1)
+        #expect(saved)
+        #expect(tree.member(withUserID: "sarah")?.ornament == sarahs)
+        #expect(!context.hasChanges)
+    }
+
     @Test func justLookingCanSeeButNotEdit() {
         let (persistence, tree, sarahs, _) = makeTree()
         let jo = tree.join(userID: "jo", name: "Grandma Jo", ornament: nil, in: persistence)

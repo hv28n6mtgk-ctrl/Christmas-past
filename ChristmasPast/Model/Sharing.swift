@@ -83,6 +83,7 @@ extension PersistenceController {
 
     /// Owner only: takes someone off the tree. They lose access to it in iCloud.
     /// Photos they added stay. (Anyone who still has the invite link could join again.)
+    @MainActor
     func remove(_ member: Member, from tree: Tree) async throws {
         guard let userID = member.userID else {
             member.managedObjectContext?.delete(member)
@@ -104,6 +105,7 @@ extension PersistenceController {
 
     /// Everyone but the owner: takes you off the tree and removes it from this iPhone (and your other devices).
     /// The tree and its photos stay for everyone else.
+    @MainActor
     func leave(_ tree: Tree, userID: String?) async throws {
         let context = container.viewContext
         for row in tree.allMembers where row.userID == userID && row.memberRole != .owner {
@@ -130,6 +132,7 @@ extension PersistenceController {
     }
 
     /// Owner only: deletes the tree, its ornaments, photos and videos, for everyone.
+    @MainActor
     func delete(_ tree: Tree) async throws {
         let context = container.viewContext
         let zoneID = existingShare(for: tree) == nil ? nil : container.recordID(for: tree.objectID)?.zoneID

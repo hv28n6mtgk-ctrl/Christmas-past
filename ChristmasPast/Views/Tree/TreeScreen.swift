@@ -43,8 +43,9 @@ struct TreeScreen: View {
             // Back on the tree: the ornament's song stops.
             SongPlayer.shared.close()
             setUpReveal()
-            tidyMyMembership()
         }
+        // After the screen is up, not while it's appearing: that can be in the middle of saving the join.
+        .task { tidyMyMembership() }
         .onChange(of: tree.uuid) { setUpReveal() }
         .sheet(isPresented: $showingAddOrnament) {
             OrnamentEditorSheet(tree: tree)

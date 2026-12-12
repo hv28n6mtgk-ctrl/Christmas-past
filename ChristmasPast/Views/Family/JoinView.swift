@@ -124,9 +124,15 @@ struct JoinView: View {
             )
             return
         }
-        withAnimation(.easeInOut(duration: 0.4)) {
+        let saved = withAnimation(.easeInOut(duration: 0.4)) {
             tree.join(userID: userID, name: name, ornament: choice.ornament)
-            PersistenceController.shared.save()
+            return PersistenceController.shared.save()
+        }
+        if !saved {
+            session.problem = Problem(
+                title: "Couldn't join the tree",
+                message: "Something got in the way of saving. Please tap Join again."
+            )
         }
     }
 }
