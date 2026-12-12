@@ -249,7 +249,8 @@ private struct TreeScene: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         // Tag widths depend on every name in a row, so a rename (here or from another phone) re-measures them.
-        .onReceive(NotificationCenter.default.publisher(for: .NSManagedObjectContextObjectsDidChange)) { note in
+        // Only this screen's own context: iCloud's syncing posts the same notification from background threads.
+        .onReceive(NotificationCenter.default.publisher(for: .NSManagedObjectContextObjectsDidChange, object: tree.managedObjectContext)) { note in
             let changed = [NSUpdatedObjectsKey, NSRefreshedObjectsKey].flatMap { note.userInfo?[$0] as? Set<NSManagedObject> ?? [] }
             if changed.contains(where: { $0 is Ornament }) { nameRevision += 1 }
         }
