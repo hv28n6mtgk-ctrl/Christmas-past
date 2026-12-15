@@ -12,6 +12,7 @@ struct TreeScreen: View {
     @State private var showingAddOrnament = false
     @State private var showingSettings = false
     @State private var showingInvite = false
+    @State private var sync = SyncMonitor.shared
 
     private var persistence: PersistenceController { .shared }
 
@@ -116,6 +117,10 @@ struct TreeScreen: View {
                         .shadow(color: Theme.starGold.opacity(0.45), radius: 12)
                 }
                 .transition(.opacity)
+            } else if let activity = sync.activity {
+                SyncNote(activity: activity)
+                    .opacity(reveal.hintShown ? 1 : 0)
+                    .transition(.opacity)
             } else {
                 Text(tree.familyOrnaments.isEmpty && permissions.canManageTree
                      ? "Tap + to add an ornament for each family"
@@ -127,6 +132,7 @@ struct TreeScreen: View {
             }
         }
         .frame(height: 64)
+        .animation(.easeInOut(duration: 0.4), value: sync.activity)
         .padding(.horizontal, 20)
         .padding(.bottom, 8)
     }
@@ -170,6 +176,25 @@ struct TreeScreen: View {
         withAnimation(.easeOut(duration: 0.8).delay(2.1)) { reveal.tagsShown = true }
         withAnimation(.easeInOut(duration: 0.8).delay(2.6)) { reveal.starLit = true }
         withAnimation(.easeIn(duration: 0.8).delay(3.2)) { reveal.hintShown = true }
+    }
+}
+
+/// "Still downloading photos…" while iCloud fills in the tree, so missing pieces don't look lost.
+private struct SyncNote: View {
+    let activity: SyncMonitor.Activity
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ProgressView()
+                .controlSize(.small)
+                .tint(Theme.mist)
+            Text(activity == .downloading ? "Still downloading photos from iCloud\u{2026}" : "Still uploading your photos to iCloud\u{2026}")
+                .font(.system(size: 14))
+                .foregroundStyle(Theme.mist)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

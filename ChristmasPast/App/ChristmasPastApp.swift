@@ -7,6 +7,12 @@ struct ChristmasPastApp: App {
 
     private let persistence = PersistenceController.shared
 
+    init() {
+        if !PersistenceController.isRunningTests {
+            SyncMonitor.shared.start(watching: persistence.container)
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
             if PersistenceController.isRunningTests {
