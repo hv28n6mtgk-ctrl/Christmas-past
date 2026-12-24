@@ -5,7 +5,6 @@ import CoreData
 
 enum TreeRules {
     static let maxOrnaments = 20
-    static let maxVideoSeconds: Double = 120
 }
 
 enum LightsStyle: String, CaseIterable {

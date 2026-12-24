@@ -33,6 +33,20 @@ Why that's the right answer: Apple counts data as "collected" only if it leaves 
 
 ---
 
+## Version 1.0.4 update (build 5)
+
+App Store Connect → the app → **+** next to iOS App → `1.0.4`. Paste this, update the description below (videos can be any length now), pick build 5, then Add for Review.
+
+### What's New in This Version
+
+```
+• Songs now play in full for Apple Music members (they could get stuck on "Paused")
+• Videos can be any length
+• A note under the tree tells you when photos are still downloading from iCloud
+```
+
+---
+
 ## Version 1.0 page (iOS App → 1.0 Prepare for Submission)
 
 ### Promotional text (170 max, can be changed any time without review)
@@ -53,7 +67,7 @@ Set up a tree for Mom, Dad or Grandma, invite the family, and let everyone fill 
 
 AN ORNAMENT FOR EVERY FAMILY
 • Up to 20 ornaments, each with its own color, name and cover photo
-• Photos at full quality, and videos up to two minutes
+• Photos at full quality, and videos of any length
 • Every December gets its own section, newest first
 • A family message at the top of each ornament
 • Captions, and a Christmas year for every photo

@@ -237,7 +237,7 @@ struct OrnamentScreen: View {
         } else if importer.isRunning {
             HStack(spacing: 10) {
                 ProgressView().tint(Theme.headerText)
-                Text("Adding \(importer.current) of \(importer.total)…")
+                Text(importer.text)
                     .font(.system(size: 16, weight: .semibold))
                     .monospacedDigit()
             }
