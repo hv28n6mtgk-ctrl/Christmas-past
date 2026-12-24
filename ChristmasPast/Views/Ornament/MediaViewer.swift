@@ -337,6 +337,8 @@ private struct VideoPage: View {
                 notDownloaded = true
                 return
             }
+            // Closed while it was loading: starting now would play unseen and keep the song paused.
+            guard !Task.isCancelled else { return }
             let newPlayer = AVPlayer(url: url)
             player = newPlayer
             if isCurrent { play(newPlayer) }

@@ -1,7 +1,7 @@
 import AVFoundation
-import MusicKit
 import Observation
 import UIKit
+import os
 
 /// Plays the open ornament's song, on a loop.
 /// Apple Music subscribers hear the whole song (MusicKit); everyone else hears the 30-second preview.
@@ -9,6 +9,7 @@ import UIKit
 @MainActor @Observable
 final class SongPlayer {
     static let shared = SongPlayer()
+    private static let log = Logger(subsystem: "com.ChristmasPast.app", category: "songs")
 
     enum Status: Equatable {
         case stopped, loading, playing, paused, unavailable
@@ -25,7 +26,7 @@ final class SongPlayer {
 
     private enum Engine {
         case preview(AVQueuePlayer, AVPlayerLooper)
-        case appleMusic
+        case fullSong
     }
 
     private static let mutedKey = "songsMuted"
@@ -36,14 +37,27 @@ final class SongPlayer {
     /// Bumped whenever playback stops, so a slow start that finishes later knows it's no longer wanted.
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var fullSongsAllowed: Bool?
+    @ObservationIgnored private let fullSongs: any FullSongs
+    /// How long Apple Music gets to start a song before the preview plays instead.
+    @ObservationIgnored private let startLimit: Duration
+    /// Watches that a full song really starts.
+    @ObservationIgnored private var starting: Task<Void, Never>?
 
-    private init() {
+    init(fullSongs: (any FullSongs)? = nil, startLimit: Duration = .seconds(10)) {
+        self.fullSongs = fullSongs ?? AppleMusic()
+        self.startLimit = startLimit
         let center = NotificationCenter.default
         center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.enteredBackground() }
         }
         center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.enteringForeground() }
+        }
+        // In case the foreground message was missed: an app that's active isn't in the background.
+        center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                if self?.inBackground == true { self?.enteringForeground() }
+            }
         }
         center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
             let began = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt) == AVAudioSession.InterruptionType.began.rawValue
@@ -55,7 +69,7 @@ final class SongPlayer {
 
     /// Opens a song and plays it unless muted. The same song keeps playing; nil stops.
     func open(_ newSong: SongChoice?) {
-        guard let newSong else { close(); return }
+        guard let newSong else { stop(); return }
         if newSong.catalogID == song?.catalogID, engine != nil || status == .loading {
             song = newSong
             updatePlayback()
@@ -68,6 +82,12 @@ final class SongPlayer {
 
     /// Stops the song (back on the tree) and lets other apps' audio carry on.
     func close() {
+        // Back on the tree, nothing can still be holding the song.
+        holds.removeAll()
+        stop()
+    }
+
+    private func stop() {
         stopEngine()
         song = nil
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
@@ -103,12 +123,44 @@ final class SongPlayer {
             activateAudio()
             player.play()
             status = .playing
-        case .appleMusic:
-            activateAudio()
-            status = .playing
-            Task { try? await ApplicationMusicPlayer.shared.play() }
+        case .fullSong:
+            playFullSong(song)
         case nil:
             if status != .loading { start(song) }
+        }
+    }
+
+    /// Starts (or resumes) Apple Music, and plays the preview instead if it doesn't get going.
+    private func playFullSong(_ song: SongChoice) {
+        // No activateAudio() here: Apple Music has its own audio session.
+        status = fullSongs.isPlaying ? .playing : .loading
+        starting?.cancel()
+        let generation = generation
+        starting = Task {
+            do {
+                try await fullSongs.play()
+                let deadline = ContinuousClock.now + startLimit
+                while !fullSongs.isPlaying, ContinuousClock.now < deadline {
+                    try await Task.sleep(for: .milliseconds(100))
+                }
+            } catch {
+                if !Task.isCancelled { Self.log.error("Apple Music couldn't start the song: \(error)") }
+            }
+            guard generation == self.generation else { return }
+            guard shouldPlay else {
+                // Paused or muted while it was starting.
+                fullSongs.pause()
+                return
+            }
+            guard !Task.isCancelled else { return }
+            if fullSongs.isPlaying {
+                status = .playing
+                return
+            }
+            Self.log.error("Apple Music didn't start the song; playing the preview")
+            stopEngine()
+            status = .loading
+            await startPreview(song, self.generation)
         }
     }
 
@@ -117,8 +169,8 @@ final class SongPlayer {
         case .preview(let player, _):
             player.pause()
             status = .paused
-        case .appleMusic:
-            ApplicationMusicPlayer.shared.pause()
+        case .fullSong:
+            fullSongs.pause()
             status = .paused
         case nil:
             // Still loading: the load will see it isn't wanted and wait, paused.
@@ -132,8 +184,8 @@ final class SongPlayer {
         case .preview(let player, _):
             player.pause()
             player.removeAllItems()
-        case .appleMusic:
-            ApplicationMusicPlayer.shared.stop()
+        case .fullSong:
+            fullSongs.stop()
         case nil:
             break
         }
@@ -147,7 +199,7 @@ final class SongPlayer {
         let generation = generation
         status = .loading
         Task {
-            if await canPlayFullSongs(), await startAppleMusic(song, generation) { return }
+            if await canPlayFullSongs(), await startFullSong(song, generation) { return }
             guard generation == self.generation else { return }
             await startPreview(song, generation)
         }
@@ -167,26 +219,17 @@ final class SongPlayer {
         updatePlayback()
     }
 
-    private func startAppleMusic(_ song: SongChoice, _ generation: Int) async -> Bool {
+    private func startFullSong(_ song: SongChoice, _ generation: Int) async -> Bool {
         do {
-            let request = MusicCatalogResourceRequest<Song>(matching: \.id, equalTo: MusicItemID(song.catalogID))
-            let response = try await request.response()
-            guard generation == self.generation, let item = response.items.first else { return false }
-            let player = ApplicationMusicPlayer.shared
-            player.queue = [item]
-            player.state.repeatMode = .one
-            try await player.prepareToPlay()
-            guard generation == self.generation else {
-                player.stop()
-                return true
-            }
-            engine = .appleMusic
+            guard try await fullSongs.load(song.catalogID, isWanted: { generation == self.generation }),
+                  generation == self.generation else { return false }
+            engine = .fullSong
             isFullSong = true
             status = .paused
             updatePlayback()
             return true
         } catch {
-            print("Apple Music couldn't play \(song.catalogID), using the preview: \(error)")
+            Self.log.error("Apple Music couldn't load \(song.catalogID), using the preview: \(error)")
             return false
         }
     }
@@ -194,20 +237,8 @@ final class SongPlayer {
     /// Apple Music subscribers who said yes to the permission question hear whole songs.
     /// Asked the first time a song plays; the answer is remembered until the app comes back to the front.
     private func canPlayFullSongs() async -> Bool {
-        #if DEBUG
-        if DemoData.isEnabled { return false }
-        #endif
-        if PersistenceController.isRunningTests { return false }
         if let fullSongsAllowed { return fullSongsAllowed }
-
-        var authorization = MusicAuthorization.currentStatus
-        if authorization == .notDetermined {
-            authorization = await MusicAuthorization.request()
-        }
-        var allowed = false
-        if authorization == .authorized {
-            allowed = (try? await MusicSubscription.current.canPlayCatalogContent) ?? false
-        }
+        let allowed = await fullSongs.areAllowed()
         fullSongsAllowed = allowed
         return allowed
     }
@@ -234,7 +265,11 @@ final class SongPlayer {
     }
 
     private func interrupted(began: Bool) {
-        // A phone call or alarm: the system paused us. Pick up again afterward.
+        // Apple Music starting a song interrupts the app's own audio, so for a full song this usually means
+        // the song just started. Pausing here silenced it for Apple Music members (fixed Dec 24).
+        // Apple Music handles calls and alarms by itself.
+        if case .fullSong = engine { return }
+        // The preview is ours: a call or alarm paused it. Pick up again afterward.
         if began { pauseEngine() } else { updatePlayback() }
     }
 }
